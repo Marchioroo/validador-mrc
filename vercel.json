@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/Validador-nf-mrc.html"
+    }
+  ]
+}
