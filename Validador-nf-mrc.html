@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Validador NF-e Interativo — Reforma Tributária 2027 (Degust One)</title>
+  <style>
+    :root {
+      --bg: #f3f5fa;
+      --surface: #ffffff;
+      --surface-2: #f8f9fd;
+      --border: #e3e7f1;
+      --text: #182032;
+      --muted: #647087;
+      --primary: #5b2d90;
+      --primary-2: #753ec2;
+      --primary-soft: #f3ecfb;
+      --accent: #f67b21;
+      --accent-soft: #fff2e8;
+      --ok: #0f8a5f;
+      --ok-bg: #e7f8f1;
+      --fail: #cf2a2a;
+      --fail-bg: #fdecec;
+      --warn: #b56008;
+      --warn-bg: #fff5e5;
+      --info: #1b64c7;
+      --info-bg: #eaf2ff;
+      --xml-bg: #141824;
+      --xml-surface: #1b2030;
+      --xml-border: #2b3248;
+      --xml-text: #d7deee;
+      --xml-tag: #7dd3fc;
+      --xml-attr: #c4b5fd;
+      --xml-val: #fde68a;
+      --xml-comment: #64748b;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(20, 28, 56, 0.06);
+      --shadow-lg: 0 20px 50px rgba(15, 20, 40, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.48;
+      min-height: 100vh;
+    }
+
+    /* Header + Gamification HUD */
+    header {
+      background: linear-gradient(135deg, #3e1968 0%, #5b2d90 55%, #733bb8 100%);
+      color: #fff;
+      padding: 14px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 4px 20px rgba(62, 25, 104, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.22);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; letter-spacing: -0.02em;
+    }
+    header h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+    header p { font-size: 12px; opacity: 0.85; margin-top: 1px; }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hud-level {
+      background: rgba(255,255,255,0.13);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 12px;
+      padding: 7px 13px;
+      min-width: 225px;
+    }
+    .hud-level-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .hud-xp-pill {
+      background: #f67b21;
+      color: #fff;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .xp-bar {
+      height: 6px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .xp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #fbbf24, #f67b21);
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 0%;
+    }
+    .hud-badges-btn {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .hud-badges-btn:hover { background: rgba(255,255,255,0.24); }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+      max-width: 1460px;
+      margin: 20px auto;
+      padding: 0 20px 44px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar { position: sticky; top: 82px; }
+    @media (max-width: 980px) { .sidebar { position: static; } }
+    .sidebar-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+    }
+    .sidebar-header h2 { font-size: 13.5px; font-weight: 800; }
+    .btn-link {
+      background: none; border: none; color: var(--muted);
+      font-size: 12px; cursor: pointer; padding: 4px 8px; border-radius: 6px;
+    }
+    .btn-link:hover { color: var(--fail); background: var(--fail-bg); }
+    .history-list { max-height: calc(100vh - 180px); overflow-y: auto; padding: 8px; }
+    .history-empty { padding: 28px 16px; text-align: center; color: var(--muted); font-size: 12.5px; }
+    .history-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      margin-bottom: 6px;
+      position: relative;
+    }
+    .history-item:hover { background: var(--surface-2); border-color: var(--border); }
+    .history-item.active { background: var(--primary-soft); border-color: #d3baf0; }
+    .history-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .history-nf { font-weight: 800; font-size: 13px; }
+    .history-meta { font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+    .history-del {
+      position: absolute; top: 8px; right: 8px; display: none;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      width: 20px; height: 20px; border-radius: 50%; font-size: 11px; line-height: 18px;
+      text-align: center; cursor: pointer;
+    }
+    .history-item:hover .history-del { display: block; }
+    .history-del:hover { color: var(--fail); border-color: var(--fail); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-fail { background: var(--fail-bg); color: var(--fail); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-info { background: var(--info-bg); color: var(--info); }
+    .badge-purple { background: var(--primary-soft); color: var(--primary); }
+    .badge-accent { background: var(--accent-soft); color: #c45407; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed #c5cde0;
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 22px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      margin-bottom: 18px;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--primary); background: var(--primary-soft); }
+    .dropzone-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      text-align: left;
+    }
+    .dropzone-left { display: flex; align-items: center; gap: 14px; }
+    .dropzone-icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      background: var(--primary-soft); color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 800; flex-shrink: 0;
+    }
+    .dropzone h3 { font-size: 14.5px; font-weight: 800; margin-bottom: 2px; }
+    .dropzone p { font-size: 12px; color: var(--muted); }
+    .dropzone-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--primary); color: #fff; border: none;
+      padding: 9px 15px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: transform 0.1s, background 0.15s;
+    }
+    .btn-primary:hover { background: #482075; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-secondary {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 13px; border-radius: 9px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .btn-secondary:hover { background: var(--primary-soft); border-color: #d3baf0; color: var(--primary); }
+
+    /* Main stack */
+    .main-stack { display: flex; flex-direction: column; gap: 16px; }
+
+    .verdict-banner {
+      padding: 18px 22px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 14px;
+      border-left: 6px solid var(--ok);
+    }
+    .verdict-banner.fail { border-left-color: var(--fail); background: #fffafa; }
+    .verdict-banner.warn { border-left-color: var(--warn); background: #fffdf7; }
+    .verdict-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .verdict-title h2 { font-size: 19px; font-weight: 800; }
+    .verdict-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .verdict-counts { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
+      transition: transform 0.15s ease;
+    }
+    .kpi:hover { transform: translateY(-2px); }
+    .kpi.highlight {
+      border-color: #d6bff0;
+      background: linear-gradient(180deg, #faf6ff 0%, #ffffff 100%);
+    }
+    .kpi label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; display: block; }
+    .kpi .val { font-size: 20px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+    .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    /* Section Header */
+    .section-title {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface-2);
+    }
+
+    /* Interactive XML Tax Body Card */
+    .xml-mission-bar {
+      padding: 12px 18px;
+      background: linear-gradient(90deg, #f7f3fc 0%, #fff7f0 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .mission-info { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 700; }
+    .mission-progress-wrap { display: flex; align-items: center; gap: 10px; min-width: 220px; }
+    .mission-bar {
+      flex: 1; height: 8px; background: #e3ddf0; border-radius: 999px; overflow: hidden;
+    }
+    .mission-bar-fill {
+      height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px; transition: width 0.35s ease;
+    }
+    .mission-count { font-size: 12px; font-weight: 800; color: var(--primary); white-space: nowrap; }
+
+    .xml-toolbar {
+      padding: 10px 18px;
+      background: #1a1f2e;
+      border-bottom: 1px solid var(--xml-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .xml-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .xml-tab {
+      background: rgba(255,255,255,0.06);
+      color: #b7c2d9;
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .xml-tab:hover { background: rgba(255,255,255,0.14); color: #fff; }
+    .xml-tab.active { background: var(--primary); color: #fff; border-color: #9f7aea; }
+    .xml-hint { font-size: 11.5px; color: #94a3b8; }
+
+    .xml-body {
+      background: var(--xml-bg);
+      color: var(--xml-text);
+      padding: 16px 18px;
+      font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      line-height: 1.75;
+      overflow-x: auto;
+    }
+    .xml-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .xml-comment { color: var(--xml-comment); font-style: italic; }
+    .xml-tag { color: var(--xml-tag); }
+    .xml-attr { color: var(--xml-attr); }
+    .xml-val { color: var(--xml-val); font-weight: 700; }
+
+    /* Interactive clickable XML field */
+    .xml-clickable {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      margin: 1px 0;
+      border-radius: 7px;
+      background: rgba(125, 211, 252, 0.08);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      position: relative;
+    }
+    .xml-clickable:hover {
+      background: rgba(125, 211, 252, 0.2);
+      border-color: #7dd3fc;
+      transform: translateX(3px);
+      box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.12);
+    }
+    .xml-clickable.inspected {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+    .xml-clickable.has-fail {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(248, 113, 113, 0.55);
+    }
+    .xml-pill {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(246, 123, 33, 0.25);
+      color: #fdba74;
+      letter-spacing: 0.02em;
+    }
+    .xml-clickable.inspected .xml-pill {
+      background: rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+    }
+    .xml-clickable.has-fail .xml-pill {
+      background: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+    .xml-pulse {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #f67b21;
+      box-shadow: 0 0 0 0 rgba(246, 123, 33, 0.7);
+      animation: pulse 1.8s infinite;
+    }
+    .xml-clickable.inspected .xml-pulse { display: none; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(246, 123, 33, 0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(246, 123, 33, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(246, 123, 33, 0); }
+    }
+
+    /* Overlay / Modal for Tax Explanation */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 20, 38, 0.62);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.26s ease;
+    }
+    .overlay-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .overlay-modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(26px) scale(0.93);
+      transition: transform 0.36s cubic-bezier(0.22, 1.2, 0.36, 1), opacity 0.24s ease;
+    }
+    .overlay-backdrop.open .overlay-modal {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .overlay-header {
+      padding: 18px 22px;
+      background: linear-gradient(135deg, #f8f5ff 0%, #fff8f2 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .overlay-tag-chip {
+      display: inline-block;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .overlay-header h3 { font-size: 18px; font-weight: 800; color: var(--text); }
+    .overlay-close {
+      background: var(--surface); border: 1px solid var(--border);
+      width: 32px; height: 32px; border-radius: 50%;
+      font-size: 18px; line-height: 1; cursor: pointer; color: var(--muted);
+      flex-shrink: 0;
+    }
+    .overlay-close:hover { background: var(--fail-bg); color: var(--fail); border-color: #f5c2c2; }
+
+    .overlay-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 16px; }
+    .ov-value-box {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding: 14px 16px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .ov-value-label { font-size: 11.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .ov-value-num { font-size: 24px; font-weight: 900; color: var(--primary); letter-spacing: -0.02em; }
+
+    .ov-block h4 {
+      font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--muted); margin-bottom: 6px; font-weight: 800;
+    }
+    .ov-explain { font-size: 13.5px; color: #2d3748; line-height: 1.55; }
+
+    .ov-formula {
+      background: #141824;
+      color: #e2e8f0;
+      border-radius: 11px;
+      padding: 14px 16px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      border-left: 4px solid var(--accent);
+    }
+    .ov-formula .hl { color: #fde68a; font-weight: 800; }
+    .ov-formula .op { color: #7dd3fc; }
+    .ov-formula .res { color: #6ee7b7; font-weight: 800; }
+
+    .overlay-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ov-nav { display: flex; gap: 8px; }
+
+    /* Rules & Tables */
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-pill {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; color: var(--muted);
+    }
+    .filter-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .rules-body { padding: 14px 18px; display: flex; flex-direction: column; gap: 9px; }
+    .rule-row {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .rule-row.fail { background: var(--fail-bg); border-color: #f6c4c4; }
+    .rule-row.warn { background: var(--warn-bg); border-color: #f7d9a8; }
+    .rule-row.ok { background: #f8fcfa; border-color: #d3eee3; }
+    .rule-icon {
+      width: 22px; height: 22px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; flex-shrink: 0; margin-top: 1px;
+    }
+    .rule-row.fail .rule-icon { background: var(--fail); color: #fff; }
+    .rule-row.warn .rule-icon { background: var(--warn); color: #fff; }
+    .rule-row.ok .rule-icon { background: var(--ok); color: #fff; }
+    .rule-content { flex: 1; }
+    .rule-title { font-size: 13px; font-weight: 700; }
+    .rule-detail { font-size: 12px; color: #3c4455; margin-top: 3px; }
+    .rule-diff {
+      display: inline-flex; gap: 12px; margin-top: 5px;
+      padding: 4px 10px; background: rgba(255,255,255,0.8);
+      border-radius: 6px; font-size: 12px; font-family: Consolas, monospace;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px; padding: 16px 18px;
+    }
+    .info-item label {
+      display: block; font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--muted); font-weight: 700; margin-bottom: 3px;
+    }
+    .info-item span { font-size: 13.5px; font-weight: 600; word-break: break-word; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      text-align: left; padding: 10px 12px; background: var(--surface-2);
+      border-bottom: 1px solid var(--border); font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); white-space: nowrap;
+    }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .mono { font-family: Consolas, "Courier New", monospace; font-size: 12px; }
+    .sub-line { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .empty-state { padding: 44px 24px; text-align: center; color: var(--muted); }
+    .empty-state h3 { color: var(--text); margin-bottom: 6px; font-size: 16px; }
+    .empty-state p { font-size: 13px; max-width: 520px; margin: 0 auto 16px; }
+
+    /* Toast XP */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+      pointer-events: none;
+    }
+    .toast {
+      background: #182032;
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      border-left: 4px solid var(--accent);
+      animation: toastIn 0.25s ease;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Badges Modal Grid */
+    .badges-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    .ach-card {
+      padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-2); text-align: center;
+    }
+    .ach-card.unlocked { background: #faf6ff; border-color: #cbb2ee; }
+    .ach-card.locked { opacity: 0.5; filter: grayscale(1); }
+    .ach-icon { font-size: 24px; margin-bottom: 4px; }
+    .ach-title { font-size: 12.5px; font-weight: 800; }
+    .ach-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-logo">NF</div>
+      <div>
+        <h1>Validador NF-e Interativo — Reforma Tributária 2027</h1>
+        <p>Degust One / Taste-One • Raio-X Tributário do XML + Auditoria Automática</p>
+      </div>
+    </div>
+    <span class="badge" style="background:rgba(255,255,255,0.16);color:#fff;padding:6px 12px;font-size:12px;">Motor Fiscal • FOOD-50336</span>
+  </header>
+
+  <div class="layout">
+    <!-- Histórico -->
+    <aside class="card sidebar">
+      <div class="sidebar-header">
+        <h2>Histórico (<span id="histCount">0</span>)</h2>
+        <button class="btn-link" id="btnClearHist" title="Limpar histórico">Limpar</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty">Nenhuma NF-e consultada ainda.</div>
+      </div>
+    </aside>
+
+    <!-- Área Principal -->
+    <main>
+      <div class="dropzone" id="dropzone">
+        <div class="dropzone-row">
+          <div class="dropzone-left">
+            <div class="dropzone-icon">XML</div>
+            <div>
+              <h3>Arraste ou selecione um XML de NF-e</h3>
+              <p>Detecção automática Pré-Virada (2026) ou Pós-Virada (2027) por <code>&lt;dhEmi&gt;</code> • 100% local</p>
+            </div>
+          </div>
+          <div class="dropzone-actions">
+            <button type="button" class="btn-primary" id="btnPick">Selecionar XML(s)</button>
+          </div>
+        </div>
+        <input type="file" id="fileInput" accept=".xml,text/xml,application/xml" multiple hidden />
+      </div>
+
+      <div id="resultContainer" class="main-stack">
+        <div class="card empty-state">
+          <h3>Pronto para explorar e validar!</h3>
+          <p>Selecione ou arraste um XML acima para abrir o Raio-X interativo dos tributos e conferir como cada valor foi calculado.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Overlay Inspetor de Tributo -->
+  <div class="overlay-backdrop" id="taxOverlay">
+    <div class="overlay-modal" role="dialog" aria-modal="true">
+      <div class="overlay-header">
+        <div>
+          <span class="overlay-tag-chip" id="ovTagChip">&lt;vIBS&gt;</span>
+          <h3 id="ovTitle">Título do Campo</h3>
+        </div>
+        <button type="button" class="overlay-close" id="ovClose" aria-label="Fechar">×</button>
+      </div>
+      <div class="overlay-body">
+        <div class="ov-value-box">
+          <div>
+            <div class="ov-value-label">Valor no XML</div>
+            <div class="ov-value-num" id="ovValue">R$ 0,00</div>
+          </div>
+          <span class="badge badge-purple" id="ovStatusBadge">Inspecionado</span>
+        </div>
+
+        <div class="ov-block">
+          <h4>O que é esse campo?</h4>
+          <p class="ov-explain" id="ovExplain"></p>
+        </div>
+
+        <div class="ov-block">
+          <h4>Como chegou nesse valor? (Memória de Cálculo)</h4>
+          <div class="ov-formula" id="ovFormula"></div>
+        </div>
+
+        <div class="ov-block" id="ovRuleBox" style="display:none;">
+          <h4>Regra de Auditoria Relacionada</h4>
+          <div id="ovRuleContent"></div>
+        </div>
+      </div>
+      <div class="overlay-footer">
+        <span style="font-size:11.5px;color:var(--muted)" id="ovCounter">Campo 1 de 1</span>
+        <div class="ov-nav">
+          <button type="button" class="btn-secondary" id="ovPrev">← Anterior</button>
+          <button type="button" class="btn-primary" id="ovNext">Próximo →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'degust_validador_nfe_2027_interativo_hist_v1';
+    const GAME_KEY = 'degust_validador_nfe_2027_game_v1';
+    const MAX_HISTORY = 25;
+    const TOL = 0.02;
+
+    const CRT_MAP = {
+      '1': '1 - Simples Nacional',
+      '2': '2 - Simples Excesso de Sublimite',
+      '3': '3 - Regime Normal',
+      '4': '4 - MEI'
+    };
+    const FIN_MAP = {
+      '1': '1 - Normal',
+      '2': '2 - Complementar',
+      '3': '3 - Ajuste',
+      '4': '4 - Devolução',
+      '5': '5 - Nota de Crédito',
+      '6': '6 - Nota de Débito'
+    };
+
+    let activeHistoryId = null;
+    let currentData = null;
+    let activeXmlTab = 'item-1';
+    let currentInspections = [];
+    let activeInspectIdx = 0;
+
+    // Helpers
+    function childByLocal(el, name) {
+      if (!el) return null;
+      for (const c of el.children) if (c.localName === name) return c;
+      return null;
+    }
+    function childrenByLocal(el, name) {
+      if (!el) return [];
+      return Array.from(el.children).filter(c => c.localName === name);
+    }
+    function findPath(el, ...path) {
+      let cur = el;
+      for (const p of path) { cur = childByLocal(cur, p); if (!cur) return null; }
+      return cur;
+    }
+    function textAt(el, ...path) {
+      const node = findPath(el, ...path);
+      return node && node.textContent ? node.textContent.trim() : null;
+    }
+    function numAt(el, ...path) {
+      const t = textAt(el, ...path);
+      if (t == null || t === '') return null;
+      const n = Number(t);
+      return Number.isFinite(n) ? n : null;
+    }
+    function eq(a, b, tol = TOL) {
+      return Math.abs((a ?? 0) - (b ?? 0)) <= tol + 1e-9;
+    }
+    function fmtMoney(v) {
+      if (v == null || Number.isNaN(v)) return '—';
+      return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+    function fmtNum(v, dec = 2) {
+      if (v == null || Number.isNaN(v)) return '—';
+      return v.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // Estado de campos inspecionados por nota
+    function loadGame() {
+      try {
+        const g = JSON.parse(localStorage.getItem(GAME_KEY) || '{}');
+        return { inspectedByNote: g.inspectedByNote || {} };
+      } catch {
+        return { inspectedByNote: {} };
+      }
+    }
+    function saveGame(g) {
+      localStorage.setItem(GAME_KEY, JSON.stringify(g));
+    }
+
+    // Parse & Validação
+    function parseAndValidateXml(xmlText, fileName) {
+      const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+      if (doc.querySelector('parsererror')) throw new Error('XML inválido ou corrompido.');
+
+      const root = doc.documentElement;
+      let infNFe = null, infProt = null;
+      if (root.localName === 'infNFe') infNFe = root;
+      else if (root.localName === 'NFe') infNFe = childByLocal(root, 'infNFe');
+      else if (root.localName === 'nfeProc') {
+        infNFe = childByLocal(childByLocal(root, 'NFe'), 'infNFe');
+        infProt = childByLocal(childByLocal(root, 'protNFe'), 'infProt');
+      }
+      if (!infNFe) throw new Error('Tag <infNFe> não encontrada no XML.');
+
+      const ide = childByLocal(infNFe, 'ide');
+      const emit = childByLocal(infNFe, 'emit');
+      const dest = childByLocal(infNFe, 'dest');
+      const total = childByLocal(infNFe, 'total');
+      const icmsTot = childByLocal(total, 'ICMSTot');
+      const ibscbsTot = childByLocal(total, 'IBSCBSTot');
+      const pag = childByLocal(infNFe, 'pag');
+      const cobr = childByLocal(infNFe, 'cobr');
+      const dets = childrenByLocal(infNFe, 'det');
+
+      const dhEmi = textAt(ide, 'dhEmi') || '';
+      const dhSaiEnt = textAt(ide, 'dhSaiEnt') || '';
+      const reformaAtiva = dhEmi.slice(0, 10) >= '2027-01-01';
+      const crt = textAt(emit, 'CRT') || '';
+      const finNFe = textAt(ide, 'finNFe') || '';
+
+      const cabecalho = {
+        fileName,
+        chave: (infNFe.getAttribute('Id') || '').replace(/^NFe/, ''),
+        nNF: textAt(ide, 'nNF') || '?',
+        serie: textAt(ide, 'serie') || '?',
+        mod: textAt(ide, 'mod') || '55',
+        natOp: textAt(ide, 'natOp') || '—',
+        dhEmi, dhSaiEnt, reformaAtiva, crt, finNFe,
+        emitNome: textAt(emit, 'xNome') || '—',
+        emitCnpj: textAt(emit, 'CNPJ') || '—',
+        destNome: textAt(dest, 'xNome') || '—',
+        destDoc: textAt(dest, 'CNPJ') || textAt(dest, 'CPF') || '—',
+        cStat: infProt ? textAt(infProt, 'cStat') : null,
+        xMotivo: infProt ? textAt(infProt, 'xMotivo') : null,
+      };
+
+      const itens = dets.map((det) => {
+        const prod = childByLocal(det, 'prod');
+        const imp = childByLocal(det, 'imposto');
+        const icmsWrap = childByLocal(imp, 'ICMS');
+        const icmsEl = icmsWrap ? icmsWrap.children[0] : null;
+        const ipiWrap = childByLocal(imp, 'IPI');
+        const ipiTrib = ipiWrap ? (childByLocal(ipiWrap, 'IPITrib') || childByLocal(ipiWrap, 'IPINT')) : null;
+        const ipiDevol = childByLocal(imp, 'impostoDevol');
+        const ibscbs = childByLocal(imp, 'IBSCBS');
+        const gIbsCbs = childByLocal(ibscbs, 'gIBSCBS');
+
+        return {
+          nItem: det.getAttribute('nItem') || '?',
+          cProd: textAt(prod, 'cProd') || '—',
+          xProd: textAt(prod, 'xProd') || '—',
+          cfop: textAt(prod, 'CFOP') || '—',
+          uCom: textAt(prod, 'uCom') || '',
+          qCom: numAt(prod, 'qCom') ?? 0,
+          vUnCom: numAt(prod, 'vUnCom') ?? 0,
+          vProd: numAt(prod, 'vProd') ?? 0,
+          vDesc: numAt(prod, 'vDesc') ?? 0,
+          vFrete: numAt(prod, 'vFrete') ?? 0,
+          vSeg: numAt(prod, 'vSeg') ?? 0,
+          vOutro: numAt(prod, 'vOutro') ?? 0,
+          vUnComLiq: numAt(prod, 'vUnComLiq'),
+          vProdLiq: numAt(prod, 'vProdLiq'),
+          vItem: numAt(det, 'vItem'),
+          icmsTag: icmsEl ? icmsEl.localName : 'ICMS00',
+          icmsCst: icmsEl ? (textAt(icmsEl, 'CST') || textAt(icmsEl, 'CSOSN') || '—') : '—',
+          vBC: icmsEl ? (numAt(icmsEl, 'vBC') ?? 0) : 0,
+          pICMS: icmsEl ? numAt(icmsEl, 'pICMS') : null,
+          pRedBC: icmsEl ? numAt(icmsEl, 'pRedBC') : null,
+          vICMS: icmsEl ? (numAt(icmsEl, 'vICMS') ?? 0) : 0,
+          vICMSDeson: icmsEl ? (numAt(icmsEl, 'vICMSDeson') ?? 0) : 0,
+          indDeduzDeson: icmsEl ? (numAt(icmsEl, 'indDeduzDeson') ?? 0) : 0,
+          vIPI: ipiTrib ? (numAt(ipiTrib, 'vIPI') ?? 0) : 0,
+          vIPIDevol: ipiDevol ? (numAt(ipiDevol, 'IPI', 'vIPIDevol') ?? 0) : 0,
+          temIbsCbs: Boolean(ibscbs),
+          cstIbsCbs: ibscbs ? textAt(ibscbs, 'CST') : null,
+          cClassTrib: ibscbs ? textAt(ibscbs, 'cClassTrib') : null,
+          vBCIBSCBS: gIbsCbs ? (numAt(gIbsCbs, 'vBC') ?? 0) : 0,
+          pIBSUF: gIbsCbs ? numAt(gIbsCbs, 'gIBSUF', 'pIBSUF') : null,
+          vIBSUF: gIbsCbs ? (numAt(gIbsCbs, 'gIBSUF', 'vIBSUF') ?? 0) : 0,
+          pIBSMun: gIbsCbs ? numAt(gIbsCbs, 'gIBSMun', 'pIBSMun') : null,
+          vIBSMun: gIbsCbs ? (numAt(gIbsCbs, 'gIBSMun', 'vIBSMun') ?? 0) : 0,
+          vIBS: gIbsCbs ? (numAt(gIbsCbs, 'vIBS') ?? 0) : 0,
+          pCBS: gIbsCbs ? numAt(gIbsCbs, 'gCBS', 'pCBS') : null,
+          vCBS: gIbsCbs ? (numAt(gIbsCbs, 'gCBS', 'vCBS') ?? 0) : 0,
+        };
+      });
+
+      const detPags = childrenByLocal(pag, 'detPag');
+      const sumVPag = detPags.reduce((a, p) => a + (numAt(p, 'vPag') ?? 0), 0);
+      const vTroco = numAt(pag, 'vTroco') ?? 0;
+      const netPag = sumVPag - vTroco;
+      const isSemPagamento = detPags.length === 1 && textAt(detPags[0], 'tPag') === '90';
+
+      const dups = childrenByLocal(cobr, 'dup');
+      const sumDup = dups.reduce((a, d) => a + (numAt(d, 'vDup') ?? 0), 0);
+      const vLiqFat = numAt(cobr, 'fat', 'vLiq');
+
+      const totais = {
+        vProd: numAt(icmsTot, 'vProd') ?? 0,
+        vDesc: numAt(icmsTot, 'vDesc') ?? 0,
+        vFrete: numAt(icmsTot, 'vFrete') ?? 0,
+        vSeg: numAt(icmsTot, 'vSeg') ?? 0,
+        vOutro: numAt(icmsTot, 'vOutro') ?? 0,
+        vBC: numAt(icmsTot, 'vBC') ?? 0,
+        vICMS: numAt(icmsTot, 'vICMS') ?? 0,
+        vICMSDeson: numAt(icmsTot, 'vICMSDeson') ?? 0,
+        vST: numAt(icmsTot, 'vST') ?? 0,
+        vFCPST: numAt(icmsTot, 'vFCPST') ?? 0,
+        vIPI: numAt(icmsTot, 'vIPI') ?? 0,
+        vIPIDevol: numAt(icmsTot, 'vIPIDevol') ?? 0,
+        vNF: numAt(icmsTot, 'vNF') ?? 0,
+        vNFTot: numAt(total, 'vNFTot'),
+        vProdLiqTot: numAt(total, 'vProdLiqTot'),
+        vBCIBSCBS: ibscbsTot ? (numAt(ibscbsTot, 'vBCIBSCBS') ?? 0) : 0,
+        vIBSUF: ibscbsTot ? (numAt(ibscbsTot, 'gIBS', 'gIBSUF', 'vIBSUF') ?? 0) : 0,
+        vIBSMun: ibscbsTot ? (numAt(ibscbsTot, 'gIBS', 'gIBSMun', 'vIBSMun') ?? 0) : 0,
+        vIBS: ibscbsTot ? (numAt(ibscbsTot, 'gIBS', 'vIBS') ?? 0) : 0,
+        vCBS: ibscbsTot ? (numAt(ibscbsTot, 'gCBS', 'vCBS') ?? 0) : 0,
+        temIbsCbsTot: Boolean(ibscbsTot),
+        netPag, vTroco, isSemPagamento, vLiqFat, qtdDups: dups.length, sumDup,
+      };
+
+      // Regras
+      const rules = [];
+      const addRule = (status, code, title, detail, expected = null, actual = null, impact = null) => {
+        rules.push({ status, code, title, detail, expected, actual, impact });
+      };
+
+      const sumVItem = itens.reduce((a, i) => a + (i.vItem ?? 0), 0);
+      const sumVProdLiq = itens.reduce((a, i) => a + (i.vProdLiq ?? 0), 0);
+      const sumVProd = itens.reduce((a, i) => a + i.vProd, 0);
+      const sumVBC = itens.reduce((a, i) => a + i.vBC, 0);
+      const sumVICMS = itens.reduce((a, i) => a + i.vICMS, 0);
+      const sumVICMSDeson = itens.reduce((a, i) => a + i.vICMSDeson, 0);
+      const sumDesonDeduz = itens.reduce((a, i) => a + (i.indDeduzDeson === 1 ? i.vICMSDeson : 0), 0);
+      const sumVIBS = itens.reduce((a, i) => a + i.vIBS, 0);
+      const sumVCBS = itens.reduce((a, i) => a + i.vCBS, 0);
+      const sumVBCIBSCBS = itens.reduce((a, i) => a + i.vBCIBSCBS, 0);
+
+      const vNfEsperado = totais.vProd - totais.vDesc + totais.vFrete + totais.vSeg + totais.vOutro + totais.vST + totais.vFCPST + totais.vIPI + totais.vIPIDevol - sumDesonDeduz;
+      if (eq(totais.vNF, vNfEsperado)) {
+        addRule('ok', 'R-TOT-02', 'vNF preservado sem IBS/CBS', `ICMSTot.vNF (${fmtMoney(totais.vNF)}) bate com a fórmula clássica sem somar IBS/CBS.`);
+      } else {
+        addRule('fail', 'R-TOT-02', 'vNF diverge da fórmula clássica', 'ICMSTot.vNF não pode incluir IBS/CBS nem divergir da soma clássica.', fmtMoney(vNfEsperado), fmtMoney(totais.vNF), 'Rejeição SEFAZ 610');
+      }
+
+      const icmsChecks = [['vProd', sumVProd, totais.vProd], ['vBC', sumVBC, totais.vBC], ['vICMS', sumVICMS, totais.vICMS], ['vICMSDeson', sumVICMSDeson, totais.vICMSDeson]];
+      let icmsTotOk = true;
+      for (const [campo, esp, enc] of icmsChecks) {
+        if (!eq(esp, enc)) {
+          icmsTotOk = false;
+          addRule('fail', 'R-TOT-05', `ICMSTot.${campo} diverge da soma dos itens`, `Soma dos itens para ${campo} não bate com o total.`, fmtMoney(esp), fmtMoney(enc), 'Rejeição SEFAZ 534/610');
+        }
+      }
+      if (icmsTotOk) addRule('ok', 'R-TOT-05', 'Totais de ICMS consistentes com os itens', 'vProd, vBC, vICMS e vICMSDeson no ICMSTot batem com a soma dos itens.');
+
+      if (reformaAtiva) {
+        const faltandoVItem = itens.filter(i => i.vItem == null);
+        if (faltandoVItem.length > 0) {
+          addRule('fail', 'R-TOT-01', 'Tag <vItem> ausente em item pós-virada', `Itens sem <vItem>: ${faltandoVItem.map(i => '#' + i.nItem).join(', ')}.`, 'Preenchido', 'Ausente', 'Inconsistência Reforma 2027');
+        } else if (totais.vNFTot == null) {
+          addRule('fail', 'R-TOT-01', 'Tag <vNFTot> ausente pós-virada', 'Notas com dhEmi >= 01/01/2027 devem informar <vNFTot>.', fmtMoney(sumVItem), 'Ausente', 'Inconsistência Reforma 2027');
+        } else if (eq(totais.vNFTot, sumVItem)) {
+          addRule('ok', 'R-TOT-01', 'vNFTot igual à soma dos vItem', `vNFTot (${fmtMoney(totais.vNFTot)}) == soma de <vItem> dos ${itens.length} item(ns).`);
+        } else {
+          addRule('fail', 'R-TOT-01', 'vNFTot diverge da soma dos vItem', 'Total da nota com tributos não bate com a soma dos itens.', fmtMoney(sumVItem), fmtMoney(totais.vNFTot), 'Inconsistência Reforma 2027');
+        }
+
+        const temLiqItem = itens.every(i => i.vProdLiq != null);
+        if (totais.vProdLiqTot != null && temLiqItem) {
+          if (eq(totais.vProdLiqTot, sumVProdLiq)) {
+            addRule('ok', 'R-TOT-04', 'Valores líquidos consistentes (vProdLiqTot)', `vProdLiqTot (${fmtMoney(totais.vProdLiqTot)}) == soma de <vProdLiq>.`);
+          } else {
+            addRule('fail', 'R-TOT-04', 'vProdLiqTot diverge da soma de vProdLiq', 'Soma líquida dos itens não fecha com o cabeçalho.', fmtMoney(sumVProdLiq), fmtMoney(totais.vProdLiqTot));
+          }
+        } else {
+          addRule('warn', 'R-TOT-04', 'Tags de valor líquido ausentes', 'vProdLiq / vProdLiqTot não constam no XML (conferir Fiscal Flow >= 2.21.1.0).');
+        }
+
+        if (crt === '3') {
+          const semIbs = itens.filter(i => !i.temIbsCbs);
+          if (semIbs.length > 0) addRule('fail', 'R-CRT-01', 'IBS/CBS ausente em loja Regime Normal (CRT 3)', `Itens sem <IBSCBS>: ${semIbs.map(i => '#' + i.nItem).join(', ')}.`, 'Obrigatório', 'Ausente', 'Regra de regime');
+          else addRule('ok', 'R-CRT-01', 'IBS/CBS presente em todos os itens (CRT 3)', 'Todos os itens possuem <IBSCBS> com CST e cClassTrib.');
+        }
+
+        if (totais.temIbsCbsTot) {
+          if (eq(totais.vBCIBSCBS, sumVBCIBSCBS) && eq(totais.vIBS, sumVIBS) && eq(totais.vCBS, sumVCBS)) {
+            addRule('ok', 'R-IBS-01', 'IBSCBSTot consistente com os itens', `BC ${fmtMoney(totais.vBCIBSCBS)} | IBS ${fmtMoney(totais.vIBS)} | CBS ${fmtMoney(totais.vCBS)}.`);
+          } else {
+            addRule('fail', 'R-IBS-01', 'IBSCBSTot diverge da soma dos itens', 'Totais de IBS/CBS não batem com o somatório dos itens.', `BC ${fmtMoney(sumVBCIBSCBS)} / IBS ${fmtMoney(sumVIBS)} / CBS ${fmtMoney(sumVCBS)}`, `BC ${fmtMoney(totais.vBCIBSCBS)} / IBS ${fmtMoney(totais.vIBS)} / CBS ${fmtMoney(totais.vCBS)}`);
+          }
+        }
+
+        if (!totais.isSemPagamento && totais.vNFTot != null) {
+          if (eq(totais.netPag, totais.vNFTot)) addRule('ok', 'R-PAG-01', 'Pagamento (vPag) igual ao vNFTot', `Pagamento líquido (${fmtMoney(totais.netPag)}) == vNFTot (${fmtMoney(totais.vNFTot)}).`);
+          else addRule('fail', 'R-PAG-01', 'Pagamento (vPag) diverge do vNFTot', 'Em notas pós-virada, vPag deve usar vNFTot.', fmtMoney(totais.vNFTot), fmtMoney(totais.netPag), 'Quebra financeira');
+
+          if (totais.vLiqFat != null && !eq(totais.vLiqFat, totais.vNFTot)) {
+            addRule('fail', 'R-PAG-02', 'Fatura (vLiq) diverge do vNFTot', 'Valor líquido da fatura deve usar vNFTot.', fmtMoney(totais.vNFTot), fmtMoney(totais.vLiqFat), 'Quebra financeira');
+          }
+          if (totais.qtdDups > 0) {
+            if (eq(totais.sumDup, totais.vNFTot)) addRule('ok', 'R-PAG-02', `Duplicatas (${totais.qtdDups}x) iguais ao vNFTot`, `Soma das duplicatas (${fmtMoney(totais.sumDup)}) == vNFTot.`);
+            else addRule('fail', 'R-PAG-02', 'Soma das duplicatas diverge do vNFTot', 'Duplicatas devem fechar em vNFTot.', fmtMoney(totais.vNFTot), fmtMoney(totais.sumDup), 'Quebra financeira');
+          }
+        }
+      } else {
+        const vazouVItem = itens.some(i => i.vItem != null);
+        if (vazouVItem || totais.vNFTot != null || totais.vProdLiqTot != null) {
+          addRule('fail', 'R-PRE-01', 'Vazamento de tags de 2027 em nota Pré-Virada', 'Notas com dhEmi < 01/01/2027 não devem conter <vItem>, <vNFTot> ou <vProdLiqTot>.', 'Ausentes', `vNFTot=${totais.vNFTot ?? 'null'}`, 'Contaminação pré-virada');
+        } else {
+          addRule('ok', 'R-PRE-01', 'Sem vazamento de tags de 2027 (Pré-Virada)', 'XML pré-virada limpo: sem <vItem>, <vNFTot> nem campos líquidos.');
+        }
+
+        if (!totais.isSemPagamento) {
+          if (eq(totais.netPag, totais.vNF)) addRule('ok', 'R-PAG-01', 'Pagamento (vPag) igual ao vNF (Pré-Virada)', `Pagamento (${fmtMoney(totais.netPag)}) == vNF (${fmtMoney(totais.vNF)}).`);
+          else addRule('fail', 'R-PAG-01', 'Pagamento (vPag) diverge do vNF (Pré-Virada)', 'Antes da virada, vPag deve ser igual a vNF.', fmtMoney(totais.vNF), fmtMoney(totais.netPag), 'Quebra financeira');
+        }
+      }
+
+      const failCount = rules.filter(r => r.status === 'fail').length;
+      const warnCount = rules.filter(r => r.status === 'warn').length;
+      const okCount = rules.filter(r => r.status === 'ok').length;
+      const verdict = failCount > 0 ? 'REPROVADO' : (warnCount > 0 ? 'APROVADO COM RESSALVAS' : 'APROVADO');
+
+      return {
+        id: `${cabecalho.nNF}_${cabecalho.serie}_${cabecalho.reformaAtiva ? '27' : '26'}_${fileName}`,
+        checkedAt: new Date().toLocaleString('pt-BR'),
+        verdict,
+        counts: { ok: okCount, warn: warnCount, fail: failCount },
+        cabecalho, itens, totais, rules,
+      };
+    }
+
+    // Constrói os metadados de inspeção interativa para o XML Body
+    function buildInspections(data) {
+      const list = [];
+      const t = data.totais;
+      const c = data.cabecalho;
+      const findRule = (code) => data.rules.find(r => r.code === code) || null;
+
+      data.itens.forEach((item) => {
+        const prefix = `item-${item.nItem}`;
+        const vProdCalc = item.qCom * item.vUnCom;
+        list.push({
+          key: `${prefix}-vProd`,
+          tab: prefix,
+          tag: `<vProd>`,
+          title: `Valor Bruto do Produto (Item #${item.nItem})`,
+          value: fmtMoney(item.vProd),
+          explain: 'Valor total bruto do item antes de descontos, frete, seguro ou tributos "por fora". É a base inicial da operação.',
+          formula: `qCom (<span class="hl">${fmtNum(item.qCom, 2)}</span>) <span class="op">×</span> vUnCom (<span class="hl">${fmtMoney(item.vUnCom)}</span>) <span class="op">=</span> <span class="res">${fmtMoney(vProdCalc)}</span>`,
+          rule: findRule('R-TOT-05'),
+        });
+
+        if (item.vProdLiq != null) {
+          const liqEsperado = item.vUnComLiq != null ? (item.vUnComLiq * item.qCom) : item.vProdLiq;
+          list.push({
+            key: `${prefix}-vProdLiq`,
+            tab: prefix,
+            tag: `<vProdLiq>`,
+            title: `Valor Líquido do Produto (Item #${item.nItem})`,
+            value: fmtMoney(item.vProdLiq),
+            explain: 'Novo campo da Reforma Tributária: representa o valor líquido do produto SEM a composição dos tributos (calculado pelo Motor Fiscal como vUnComLiq × qCom).',
+            formula: item.vUnComLiq != null
+              ? `vUnComLiq (<span class="hl">${fmtNum(item.vUnComLiq, 4)}</span>) <span class="op">×</span> qCom (<span class="hl">${fmtNum(item.qCom, 2)}</span>) <span class="op">=</span> <span class="res">${fmtMoney(liqEsperado)}</span>`
+              : `Valor líquido sem tributos retornado pelo Motor Fiscal: <span class="res">${fmtMoney(item.vProdLiq)}</span>`,
+            rule: findRule('R-TOT-04'),
+          });
+        }
+
+        const icmsCalc = (item.vBC * (item.pICMS ?? 0)) / 100;
+        list.push({
+          key: `${prefix}-vICMS`,
+          tab: prefix,
+          tag: `<vICMS>`,
+          title: `ICMS do Item #${item.nItem} (CST ${item.icmsCst})`,
+          value: fmtMoney(item.vICMS),
+          explain: 'Imposto estadual clássico calculado pelo Motor Fiscal. Na transição 2027, a base (vBC) pode ou não incluir IBS/CBS conforme a configuração incluirIBSCBSnaBaseICMS da loja.',
+          formula: `vBC (<span class="hl">${fmtMoney(item.vBC)}</span>) <span class="op">×</span> pICMS (<span class="hl">${fmtNum(item.pICMS ?? 0, 2)}%</span>) <span class="op">=</span> <span class="res">${fmtMoney(icmsCalc)}</span>${item.vICMSDeson ? `<br/>Desonerado (<span class="hl">${fmtMoney(item.vICMSDeson)}</span>) • indDeduzDeson=${item.indDeduzDeson}` : ''}`,
+          rule: findRule('R-TOT-05'),
+        });
+
+        if (item.temIbsCbs) {
+          const baseCalc = item.vProd - item.vDesc + item.vFrete + item.vSeg + item.vOutro;
+          list.push({
+            key: `${prefix}-vBCIBSCBS`,
+            tab: prefix,
+            tag: `<IBSCBS><vBC>`,
+            title: `Base de Cálculo IBS/CBS (Item #${item.nItem})`,
+            value: fmtMoney(item.vBCIBSCBS),
+            explain: `Calculada "por fora" (CST ${item.cstIbsCbs} / cClassTrib ${item.cClassTrib || '—'}). Soma produto líquido com despesas acessórias (frete, seguro, outras), sem embutir o próprio IBS/CBS.`,
+            formula: `vProd (<span class="hl">${fmtMoney(item.vProd)}</span>) <span class="op">-</span> vDesc (<span class="hl">${fmtMoney(item.vDesc)}</span>) <span class="op">+</span> Acessórias (<span class="hl">${fmtMoney(item.vFrete + item.vSeg + item.vOutro)}</span>) <span class="op">=</span> <span class="res">${fmtMoney(baseCalc)}</span>`,
+            rule: findRule('R-CRT-01'),
+          });
+
+          const ibsUfCalc = (item.vBCIBSCBS * (item.pIBSUF ?? 0)) / 100;
+          list.push({
+            key: `${prefix}-vIBSUF`,
+            tab: prefix,
+            tag: `<vIBSUF>`,
+            title: `IBS Estadual (Item #${item.nItem})`,
+            value: fmtMoney(item.vIBSUF),
+            explain: 'Parcela estadual do Imposto sobre Bens e Serviços (IBS), que substituirá gradualmente o ICMS.',
+            formula: `vBC (<span class="hl">${fmtMoney(item.vBCIBSCBS)}</span>) <span class="op">×</span> pIBSUF (<span class="hl">${fmtNum(item.pIBSUF ?? 0, 2)}%</span>) <span class="op">=</span> <span class="res">${fmtMoney(ibsUfCalc)}</span>`,
+            rule: findRule('R-IBS-01'),
+          });
+
+          const ibsMunCalc = (item.vBCIBSCBS * (item.pIBSMun ?? 0)) / 100;
+          list.push({
+            key: `${prefix}-vIBSMun`,
+            tab: prefix,
+            tag: `<vIBSMun>`,
+            title: `IBS Municipal (Item #${item.nItem})`,
+            value: fmtMoney(item.vIBSMun),
+            explain: 'Parcela municipal do IBS, que substituirá gradualmente o ISS.',
+            formula: `vBC (<span class="hl">${fmtMoney(item.vBCIBSCBS)}</span>) <span class="op">×</span> pIBSMun (<span class="hl">${fmtNum(item.pIBSMun ?? 0, 2)}%</span>) <span class="op">=</span> <span class="res">${fmtMoney(ibsMunCalc)}</span>`,
+            rule: findRule('R-IBS-01'),
+          });
+
+          list.push({
+            key: `${prefix}-vIBS`,
+            tab: prefix,
+            tag: `<vIBS>`,
+            title: `Total do IBS no Item #${item.nItem}`,
+            value: fmtMoney(item.vIBS),
+            explain: 'Soma das parcelas estadual (vIBSUF) e municipal (vIBSMun) do IBS para este item.',
+            formula: `vIBSUF (<span class="hl">${fmtMoney(item.vIBSUF)}</span>) <span class="op">+</span> vIBSMun (<span class="hl">${fmtMoney(item.vIBSMun)}</span>) <span class="op">=</span> <span class="res">${fmtMoney(item.vIBSUF + item.vIBSMun)}</span>`,
+            rule: findRule('R-IBS-01'),
+          });
+
+          const cbsCalc = (item.vBCIBSCBS * (item.pCBS ?? 0)) / 100;
+          list.push({
+            key: `${prefix}-vCBS`,
+            tab: prefix,
+            tag: `<vCBS>`,
+            title: `CBS Federal (Item #${item.nItem})`,
+            value: fmtMoney(item.vCBS),
+            explain: 'Contribuição sobre Bens e Serviços (tributo federal que unifica PIS e Cofins na Reforma Tributária).',
+            formula: `vBC (<span class="hl">${fmtMoney(item.vBCIBSCBS)}</span>) <span class="op">×</span> pCBS (<span class="hl">${fmtNum(item.pCBS ?? 0, 2)}%</span>) <span class="op">=</span> <span class="res">${fmtMoney(cbsCalc)}</span>`,
+            rule: findRule('R-IBS-01'),
+          });
+        }
+
+        if (item.vItem != null) {
+          const desonDed = item.indDeduzDeson === 1 ? item.vICMSDeson : 0;
+          const vItemCalc = item.vProd - item.vDesc + item.vFrete + item.vSeg + item.vOutro + item.vIPI + item.vIPIDevol + item.vICMSST + item.vFCPST - desonDed + item.vIBS + item.vCBS;
+          list.push({
+            key: `${prefix}-vItem`,
+            tab: prefix,
+            tag: `<vItem>`,
+            title: `Valor Total do Item c/ Tributos (#${item.nItem})`,
+            value: fmtMoney(item.vItem),
+            explain: 'Total do item na operação considerando todos os tributos (incluindo IBS + CBS e deduzindo ICMS Desonerado se indDeduzDeson = 1). A soma dos <vItem> fecha em <vNFTot>.',
+            formula: `Líquido/Acessórias (<span class="hl">${fmtMoney(item.vProd - item.vDesc + item.vFrete + item.vSeg + item.vOutro)}</span>) <span class="op">+</span> vIBS (<span class="hl">${fmtMoney(item.vIBS)}</span>) <span class="op">+</span> vCBS (<span class="hl">${fmtMoney(item.vCBS)}</span>)${item.vIPI ? ` <span class="op">+</span> vIPI (<span class="hl">${fmtMoney(item.vIPI)}</span>)` : ''}${item.vICMSST ? ` <span class="op">+</span> vICMSST (<span class="hl">${fmtMoney(item.vICMSST)}</span>)` : ''}${desonDed ? ` <span class="op">-</span> vICMSDeson (<span class="hl">${fmtMoney(desonDed)}</span>)` : ''} <span class="op">=</span> <span class="res">${fmtMoney(vItemCalc)}</span>`,
+            rule: findRule('R-TOT-01'),
+          });
+        }
+      });
+
+      // Totais
+      const vNfEsp = t.vProd - t.vDesc + t.vFrete + t.vSeg + t.vOutro + t.vST + t.vFCPST + t.vIPI + t.vIPIDevol;
+      list.push({
+        key: 'tot-vNF',
+        tab: 'totais',
+        tag: `<ICMSTot><vNF>`,
+        title: 'Total Clássico da NF-e (sem IBS/CBS)',
+        value: fmtMoney(t.vNF),
+        explain: 'IMPORTANTE: Na Reforma 2027, o <vNF> dentro de <ICMSTot> continua igual ao modelo antigo e NÃO soma IBS/CBS, evitando a Rejeição SEFAZ 610.',
+        formula: `vProd (<span class="hl">${fmtMoney(t.vProd)}</span>) <span class="op">-</span> vDesc (<span class="hl">${fmtMoney(t.vDesc)}</span>) <span class="op">+</span> Frete/Seg/Out/ST/IPI (<span class="hl">${fmtMoney(t.vFrete + t.vSeg + t.vOutro + t.vST + t.vFCPST + t.vIPI + t.vIPIDevol)}</span>) <span class="op">=</span> <span class="res">${fmtMoney(vNfEsp)}</span><br/><span style="color:#94a3b8">(IBS ${fmtMoney(t.vIBS)} e CBS ${fmtMoney(t.vCBS)} ficam de fora aqui!)</span>`,
+        rule: findRule('R-TOT-02'),
+      });
+
+      if (t.temIbsCbsTot) {
+        list.push({
+          key: 'tot-vIBS',
+          tab: 'totais',
+          tag: `<IBSCBSTot><vIBS>`,
+          title: 'Totalizador de IBS da Nota',
+          value: fmtMoney(t.vIBS),
+          explain: 'Soma de todo o IBS (Estadual + Municipal) calculado nos itens da NF-e.',
+          formula: `vIBSUF (<span class="hl">${fmtMoney(t.vIBSUF)}</span>) <span class="op">+</span> vIBSMun (<span class="hl">${fmtMoney(t.vIBSMun)}</span>) <span class="op">=</span> <span class="res">${fmtMoney(t.vIBSUF + t.vIBSMun)}</span>`,
+          rule: findRule('R-IBS-01'),
+        });
+        list.push({
+          key: 'tot-vCBS',
+          tab: 'totais',
+          tag: `<IBSCBSTot><vCBS>`,
+          title: 'Totalizador de CBS da Nota',
+          value: fmtMoney(t.vCBS),
+          explain: 'Soma de toda a CBS federal apurada nos itens da NF-e.',
+          formula: `Somatório de <span class="hl">&lt;vCBS&gt;</span> de ${data.itens.length} item(ns) <span class="op">=</span> <span class="res">${fmtMoney(data.itens.reduce((a,i)=>a+i.vCBS,0))}</span>`,
+          rule: findRule('R-IBS-01'),
+        });
+      }
+
+      if (t.vNFTot != null) {
+        list.push({
+          key: 'tot-vNFTot',
+          tab: 'totais',
+          tag: `<total><vNFTot>`,
+          title: 'Valor Total da NF-e com Tributos (2027)',
+          value: fmtMoney(t.vNFTot),
+          explain: 'Total geral da nota após a virada de 2027, somando o valor clássico aos tributos por fora (IBS + CBS). É este valor que deve bater com o pagamento (<vPag>) e duplicatas (<vDup>).',
+          formula: `vNF (<span class="hl">${fmtMoney(t.vNF)}</span>) <span class="op">+</span> vIBS (<span class="hl">${fmtMoney(t.vIBS)}</span>) <span class="op">+</span> vCBS (<span class="hl">${fmtMoney(t.vCBS)}</span>) <span class="op">=</span> <span class="res">${fmtMoney(t.vNF + t.vIBS + t.vCBS)}</span>`,
+          rule: findRule('R-TOT-01'),
+        });
+      }
+
+      if (!t.isSemPagamento) {
+        const alvo = c.reformaAtiva && t.vNFTot != null ? t.vNFTot : t.vNF;
+        const alvoLabel = c.reformaAtiva && t.vNFTot != null ? 'vNFTot' : 'vNF';
+        list.push({
+          key: 'tot-vPag',
+          tab: 'totais',
+          tag: `<pag><vPag>`,
+          title: 'Valor Pago na Nota',
+          value: fmtMoney(t.netPag),
+          explain: c.reformaAtiva
+            ? 'Em notas pós-virada (2027), o financeiro/pagamento deve fechar exatamente com <vNFTot> (já incluindo IBS e CBS).'
+            : 'Em notas pré-virada (2026), o pagamento fecha com <vNF> clássico.',
+          formula: `vPag líquido (<span class="hl">${fmtMoney(t.netPag)}</span>) deve igualar ${alvoLabel} (<span class="res">${fmtMoney(alvo)}</span>)`,
+          rule: findRule('R-PAG-01'),
+        });
+      }
+
+      return list;
+    }
+
+    function openInspector(key) {
+      const idx = currentInspections.findIndex(x => x.key === key);
+      if (idx === -1) return;
+      activeInspectIdx = idx;
+      renderInspectorModal();
+      document.getElementById('taxOverlay').classList.add('open');
+    }
+
+    function renderInspectorModal() {
+      const item = currentInspections[activeInspectIdx];
+      if (!item || !currentData) return;
+
+      const g = loadGame();
+      const noteId = currentData.id;
+      const seen = g.inspectedByNote[noteId] || [];
+      if (!seen.includes(item.key)) {
+        seen.push(item.key);
+        g.inspectedByNote[noteId] = seen;
+        saveGame(g);
+        renderXmlCardBody();
+        updateMissionBar();
+      }
+
+      document.getElementById('ovTagChip').textContent = item.tag;
+      document.getElementById('ovTitle').textContent = item.title;
+      document.getElementById('ovValue').textContent = item.value;
+      document.getElementById('ovExplain').textContent = item.explain;
+      document.getElementById('ovFormula').innerHTML = item.formula;
+      document.getElementById('ovCounter').textContent = `Campo ${activeInspectIdx + 1} de ${currentInspections.length}`;
+
+      const badge = document.getElementById('ovStatusBadge');
+      if (item.rule && item.rule.status === 'fail') {
+        badge.className = 'badge badge-fail';
+        badge.textContent = 'Divergência Detectada';
+      } else {
+        badge.className = 'badge badge-ok';
+        badge.textContent = '✓ Inspecionado';
+      }
+
+      const ruleBox = document.getElementById('ovRuleBox');
+      if (item.rule) {
+        ruleBox.style.display = 'block';
+        document.getElementById('ovRuleContent').innerHTML = `
+          <div class="rule-row ${item.rule.status}">
+            <div class="rule-icon">${item.rule.status === 'ok' ? '✓' : (item.rule.status === 'fail' ? '✕' : '!')}</div>
+            <div class="rule-content">
+              <div class="rule-title">[${esc(item.rule.code)}] ${esc(item.rule.title)}</div>
+              <div class="rule-detail">${esc(item.rule.detail)}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        ruleBox.style.display = 'none';
+      }
+
+      document.getElementById('ovPrev').disabled = activeInspectIdx === 0;
+      document.getElementById('ovNext').disabled = activeInspectIdx === currentInspections.length - 1;
+    }
+
+    function xmlChip(key, tagName, valText, indent = 2, hasFail = false) {
+      const g = loadGame();
+      const seen = (currentData && g.inspectedByNote[currentData.id]) || [];
+      const isSeen = seen.includes(key);
+      const pad = '&nbsp;'.repeat(indent * 2);
+      const cls = `xml-clickable ${isSeen ? 'inspected' : ''} ${hasFail ? 'has-fail' : ''}`;
+      const pill = hasFail ? 'ALERTA' : (isSeen ? '✓ Visto' : 'Clique');
+      return `
+        <div class="xml-line">
+          <span>${pad}</span>
+          <span class="${cls}" data-inspect="${esc(key)}" title="Clique para ver cálculo e explicação">
+            <span class="xml-pulse"></span>
+            <span class="xml-tag">&lt;${esc(tagName)}&gt;</span><span class="xml-val">${esc(valText)}</span><span class="xml-tag">&lt;/${esc(tagName)}&gt;</span>
+            <span class="xml-pill">${pill}</span>
+          </span>
+        </div>
+      `;
+    }
+
+    function xmlStatic(text, indent = 1, isComment = false) {
+      const pad = '&nbsp;'.repeat(indent * 2);
+      return `<div class="xml-line"><span>${pad}</span><span class="${isComment ? 'xml-comment' : 'xml-tag'}">${text}</span></div>`;
+    }
+
+    function renderXmlCardBody() {
+      const container = document.getElementById('xmlInteractiveBody');
+      if (!container || !currentData) return;
+
+      const d = currentData;
+      const t = d.totais;
+      const hasFailCode = (code) => d.rules.some(r => r.code === code && r.status === 'fail');
+
+      let html = '';
+      if (activeXmlTab === 'totais') {
+        html += xmlStatic('&lt;!-- Bloco de Totalização e Pagamento (recorte do XML) --&gt;', 0, true);
+        html += xmlStatic('&lt;total&gt;', 0);
+        html += xmlStatic('&lt;ICMSTot&gt;', 1);
+        html += xmlStatic(`&lt;vProd&gt;<span class="xml-val">${t.vProd.toFixed(2)}</span>&lt;/vProd&gt;`, 2);
+        html += xmlStatic(`&lt;vICMS&gt;<span class="xml-val">${t.vICMS.toFixed(2)}</span>&lt;/vICMS&gt;`, 2);
+        html += xmlChip('tot-vNF', 'vNF', t.vNF.toFixed(2), 2, hasFailCode('R-TOT-02'));
+        html += xmlStatic('&lt;/ICMSTot&gt;', 1);
+
+        if (t.temIbsCbsTot) {
+          html += xmlStatic('&lt;IBSCBSTot&gt;', 1);
+          html += xmlStatic(`&lt;vBCIBSCBS&gt;<span class="xml-val">${t.vBCIBSCBS.toFixed(2)}</span>&lt;/vBCIBSCBS&gt;`, 2);
+          html += xmlStatic('&lt;gIBS&gt;', 2);
+          html += xmlChip('tot-vIBS', 'vIBS', t.vIBS.toFixed(2), 3, hasFailCode('R-IBS-01'));
+          html += xmlStatic('&lt;/gIBS&gt;', 2);
+          html += xmlStatic('&lt;gCBS&gt;', 2);
+          html += xmlChip('tot-vCBS', 'vCBS', t.vCBS.toFixed(2), 3, hasFailCode('R-IBS-01'));
+          html += xmlStatic('&lt;/gCBS&gt;', 2);
+          html += xmlStatic('&lt;/IBSCBSTot&gt;', 1);
+        }
+        if (t.vProdLiqTot != null) html += xmlStatic(`&lt;vProdLiqTot&gt;<span class="xml-val">${t.vProdLiqTot.toFixed(2)}</span>&lt;/vProdLiqTot&gt;`, 1);
+        if (t.vNFTot != null) html += xmlChip('tot-vNFTot', 'vNFTot', t.vNFTot.toFixed(2), 1, hasFailCode('R-TOT-01'));
+        html += xmlStatic('&lt;/total&gt;', 0);
+
+        if (!t.isSemPagamento) {
+          html += xmlStatic('&lt;pag&gt;&lt;detPag&gt;', 0);
+          html += xmlChip('tot-vPag', 'vPag', t.netPag.toFixed(2), 1, hasFailCode('R-PAG-01'));
+          html += xmlStatic('&lt;/detPag&gt;&lt;/pag&gt;', 0);
+        }
+      } else {
+        const item = d.itens.find(i => `item-${i.nItem}` === activeXmlTab) || d.itens[0];
+        const prefix = `item-${item.nItem}`;
+        html += xmlStatic(`&lt;!-- Corpo Tributário do Item #${esc(item.nItem)}: ${esc(item.xProd)} --&gt;`, 0, true);
+        html += xmlStatic(`&lt;det <span class="xml-attr">nItem="${esc(item.nItem)}"</span>&gt;`, 0);
+        html += xmlStatic('&lt;prod&gt;', 1);
+        html += xmlStatic(`&lt;cProd&gt;<span class="xml-val">${esc(item.cProd)}</span>&lt;/cProd&gt; &lt;CFOP&gt;<span class="xml-val">${esc(item.cfop)}</span>&lt;/CFOP&gt;`, 2);
+        html += xmlChip(`${prefix}-vProd`, 'vProd', item.vProd.toFixed(2), 2, hasFailCode('R-TOT-05'));
+        if (item.vProdLiq != null) html += xmlChip(`${prefix}-vProdLiq`, 'vProdLiq', item.vProdLiq.toFixed(2), 2, hasFailCode('R-TOT-04'));
+        html += xmlStatic('&lt;/prod&gt;', 1);
+
+        html += xmlStatic('&lt;imposto&gt;', 1);
+        html += xmlStatic(`&lt;ICMS&gt;&lt;${esc(item.icmsTag)}&gt;`, 2);
+        html += xmlStatic(`&lt;CST&gt;<span class="xml-val">${esc(item.icmsCst)}</span>&lt;/CST&gt; &lt;vBC&gt;<span class="xml-val">${item.vBC.toFixed(2)}</span>&lt;/vBC&gt;`, 3);
+        html += xmlChip(`${prefix}-vICMS`, 'vICMS', item.vICMS.toFixed(2), 3, hasFailCode('R-TOT-05'));
+        html += xmlStatic(`&lt;/${esc(item.icmsTag)}&gt;&lt;/ICMS&gt;`, 2);
+
+        if (item.temIbsCbs) {
+          html += xmlStatic('&lt;IBSCBS&gt;', 2);
+          html += xmlStatic(`&lt;CST&gt;<span class="xml-val">${esc(item.cstIbsCbs)}</span>&lt;/CST&gt; &lt;cClassTrib&gt;<span class="xml-val">${esc(item.cClassTrib || '—')}</span>&lt;/cClassTrib&gt;`, 3);
+          html += xmlStatic('&lt;gIBSCBS&gt;', 3);
+          html += xmlChip(`${prefix}-vBCIBSCBS`, 'vBC', item.vBCIBSCBS.toFixed(2), 4, hasFailCode('R-CRT-01'));
+          html += xmlChip(`${prefix}-vIBSUF`, 'vIBSUF', item.vIBSUF.toFixed(2), 4, hasFailCode('R-IBS-01'));
+          html += xmlChip(`${prefix}-vIBSMun`, 'vIBSMun', item.vIBSMun.toFixed(2), 4, hasFailCode('R-IBS-01'));
+          html += xmlChip(`${prefix}-vIBS`, 'vIBS', item.vIBS.toFixed(2), 4, hasFailCode('R-IBS-01'));
+          html += xmlChip(`${prefix}-vCBS`, 'vCBS', item.vCBS.toFixed(2), 4, hasFailCode('R-IBS-01'));
+          html += xmlStatic('&lt;/gIBSCBS&gt;', 3);
+          html += xmlStatic('&lt;/IBSCBS&gt;', 2);
+        } else {
+          html += xmlStatic('&lt;!-- Sem &lt;IBSCBS&gt; neste item --&gt;', 2, true);
+        }
+        html += xmlStatic('&lt;/imposto&gt;', 1);
+
+        if (item.vItem != null) {
+          html += xmlChip(`${prefix}-vItem`, 'vItem', item.vItem.toFixed(2), 1, hasFailCode('R-TOT-01'));
+        }
+        html += xmlStatic('&lt;/det&gt;', 0);
+      }
+
+      container.innerHTML = html;
+      container.querySelectorAll('[data-inspect]').forEach(el => {
+        el.addEventListener('click', () => openInspector(el.dataset.inspect));
+      });
+    }
+
+    function updateMissionBar() {
+      if (!currentData) return;
+      const g = loadGame();
+      const seen = (g.inspectedByNote[currentData.id] || []).filter(k => currentInspections.some(x => x.key === k));
+      const total = currentInspections.length || 1;
+      const pct = Math.round((seen.length / total) * 100);
+      const fill = document.getElementById('missionBarFill');
+      const count = document.getElementById('missionCount');
+      if (fill) fill.style.width = `${pct}%`;
+      if (count) count.textContent = `${seen.length} / ${total} campos (${pct}%)`;
+    }
+
+    function renderResult(data) {
+      currentData = data;
+      currentInspections = buildInspections(data);
+      activeXmlTab = data.itens.length ? `item-${data.itens[0].nItem}` : 'totais';
+
+      const c = data.cabecalho;
+      const t = data.totais;
+      const vClass = data.verdict === 'REPROVADO' ? 'fail' : (data.verdict === 'APROVADO COM RESSALVAS' ? 'warn' : 'ok');
+      const vBadge = vClass === 'fail' ? 'badge-fail' : (vClass === 'warn' ? 'badge-warn' : 'badge-ok');
+
+      const sortedRules = [
+        ...data.rules.filter(r => r.status === 'fail'),
+        ...data.rules.filter(r => r.status === 'warn'),
+        ...data.rules.filter(r => r.status === 'ok'),
+      ];
+
+      const html = `
+        <section class="card verdict-banner ${vClass}">
+          <div>
+            <div class="verdict-title">
+              <span class="badge ${vBadge}">${esc(data.verdict)}</span>
+              <h2>NF-e ${esc(c.nNF)} • Série ${esc(c.serie)}</h2>
+              <span class="badge ${c.reformaAtiva ? 'badge-purple' : 'badge-info'}">
+                ${c.reformaAtiva ? 'PÓS-VIRADA 2027 (Motor Ativo)' : 'PRÉ-VIRADA 2026 (Fluxo Antigo)'}
+              </span>
+              ${c.cStat ? `<span class="badge ${c.cStat === '100' ? 'badge-ok' : 'badge-warn'}">SEFAZ ${esc(c.cStat)}</span>` : ''}
+            </div>
+            <div class="verdict-sub">
+              Arquivo: <strong>${esc(c.fileName)}</strong> • Consultado em ${esc(data.checkedAt)}
+            </div>
+          </div>
+          <div class="verdict-counts">
+            <span class="badge badge-ok">${data.counts.ok} Passaram</span>
+            ${data.counts.warn ? `<span class="badge badge-warn">${data.counts.warn} Alertas</span>` : ''}
+            <span class="badge ${data.counts.fail ? 'badge-fail' : 'badge-ok'}">${data.counts.fail} Falharam</span>
+          </div>
+        </section>
+
+        <section class="kpi-grid">
+          <div class="kpi">
+            <label>Produtos (vProd)</label>
+            <div class="val">${fmtMoney(t.vProd)}</div>
+            <div class="sub">Desc: ${fmtMoney(t.vDesc)} | Frete: ${fmtMoney(t.vFrete)}</div>
+          </div>
+          <div class="kpi">
+            <label>Total Clássico (vNF)</label>
+            <div class="val">${fmtMoney(t.vNF)}</div>
+            <div class="sub">Sem IBS/CBS • ICMS: ${fmtMoney(t.vICMS)}</div>
+          </div>
+          <div class="kpi">
+            <label>Líquido (vProdLiqTot)</label>
+            <div class="val">${fmtMoney(t.vProdLiqTot)}</div>
+            <div class="sub">Base IBS/CBS: ${fmtMoney(t.vBCIBSCBS)}</div>
+          </div>
+          <div class="kpi">
+            <label>IBS + CBS</label>
+            <div class="val">${fmtMoney(t.vIBS + t.vCBS)}</div>
+            <div class="sub">IBS: ${fmtMoney(t.vIBS)} | CBS: ${fmtMoney(t.vCBS)}</div>
+          </div>
+          <div class="kpi highlight">
+            <label>Total c/ Tributos (vNFTot)</label>
+            <div class="val" style="color: var(--primary)">${fmtMoney(t.vNFTot)}</div>
+            <div class="sub">vPag: ${fmtMoney(t.netPag)}</div>
+          </div>
+        </section>
+
+        <!-- Card Interativo do Corpo Tributário do XML -->
+        <section class="card">
+          <div class="section-title">
+            <span>Raio-X Interativo do XML — Corpo Tributário</span>
+            <span style="font-size:12px;font-weight:600;color:var(--muted)">Clique nos campos destacados para ver cálculo e explicação</span>
+          </div>
+          <div class="xml-mission-bar">
+            <div class="mission-info">
+              <span>Progresso da Inspeção:</span>
+              <span style="color:var(--muted);font-weight:500">Clique nos campos destacados para conferir a memória de cálculo</span>
+            </div>
+            <div class="mission-progress-wrap">
+              <div class="mission-bar"><div class="mission-bar-fill" id="missionBarFill"></div></div>
+              <span class="mission-count" id="missionCount">0 / 0</span>
+            </div>
+          </div>
+          <div class="xml-toolbar">
+            <div class="xml-tabs" id="xmlTabs">
+              ${data.itens.map(i => `
+                <button type="button" class="xml-tab ${activeXmlTab === `item-${i.nItem}` ? 'active' : ''}" data-tab="item-${esc(i.nItem)}">
+                  Item #${esc(i.nItem)} (${esc(i.cProd)})
+                </button>
+              `).join('')}
+              <button type="button" class="xml-tab ${activeXmlTab === 'totais' ? 'active' : ''}" data-tab="totais">
+                &lt;total&gt; e &lt;pag&gt;
+              </button>
+            </div>
+            <span class="xml-hint">Exibindo apenas o corpo tributário</span>
+          </div>
+          <div class="xml-body" id="xmlInteractiveBody"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">
+            <span>Checklist de Validação (${data.rules.length} regras)</span>
+            <div class="filter-pills" id="ruleFilters">
+              <button type="button" class="filter-pill active" data-filter="all">Todas</button>
+              <button type="button" class="filter-pill" data-filter="fail">Falhas (${data.counts.fail})</button>
+              <button type="button" class="filter-pill" data-filter="warn">Alertas (${data.counts.warn})</button>
+              <button type="button" class="filter-pill" data-filter="ok">OK (${data.counts.ok})</button>
+            </div>
+          </div>
+          <div class="rules-body" id="rulesBody">
+            ${sortedRules.map(r => `
+              <div class="rule-row ${r.status}" data-status="${r.status}">
+                <div class="rule-icon">${r.status === 'ok' ? '✓' : (r.status === 'fail' ? '✕' : '!')}</div>
+                <div class="rule-content">
+                  <div class="rule-title">[${esc(r.code)}] ${esc(r.title)}</div>
+                  <div class="rule-detail">${esc(r.detail)}${r.impact ? ` — <strong>${esc(r.impact)}</strong>` : ''}</div>
+                  ${(r.expected != null || r.actual != null) ? `
+                    <div class="rule-diff">
+                      <span><strong>Esperado:</strong> ${esc(r.expected)}</span>
+                      <span><strong>Encontrado:</strong> ${esc(r.actual)}</span>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">
+            <span>Dados da NF-e</span>
+            <span class="mono" style="color:var(--muted);font-weight:400">${esc(c.chave || '')}</span>
+          </div>
+          <div class="info-grid">
+            <div class="info-item"><label>Data Emissão (dhEmi)</label><span>${esc(c.dhEmi || '—')}</span></div>
+            <div class="info-item"><label>Regime Emitente (CRT)</label><span>${esc(CRT_MAP[c.crt] || c.crt || '—')}</span></div>
+            <div class="info-item"><label>Finalidade (finNFe)</label><span>${esc(FIN_MAP[c.finNFe] || c.finNFe || '—')}</span></div>
+            <div class="info-item"><label>Emitente</label><span>${esc(c.emitNome)} <small style="color:var(--muted)">(${esc(c.emitCnpj)})</small></span></div>
+            <div class="info-item"><label>Destinatário</label><span>${esc(c.destNome)} <small style="color:var(--muted)">(${esc(c.destDoc)})</small></span></div>
+            <div class="info-item"><label>Natureza Operação</label><span>${esc(c.natOp)}</span></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title"><span>Resumo dos Itens (${data.itens.length})</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>Produto / CFOP</th><th class="num">Qtd × Unit</th><th class="num">vProd</th>
+                  <th class="num">Líquido</th><th>ICMS</th><th>IBS / CBS</th><th class="num">vItem</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.itens.map(i => `
+                  <tr>
+                    <td class="mono"><strong>${esc(i.nItem)}</strong></td>
+                    <td><strong>${esc(i.cProd)}</strong> • CFOP ${esc(i.cfop)}<div class="sub-line">${esc(i.xProd).slice(0, 48)}</div></td>
+                    <td class="num">${fmtNum(i.qCom, 2)} ${esc(i.uCom)} × ${fmtMoney(i.vUnCom)}</td>
+                    <td class="num"><strong>${fmtMoney(i.vProd)}</strong></td>
+                    <td class="num">${i.vProdLiq != null ? `<strong>${fmtMoney(i.vProdLiq)}</strong>` : '—'}</td>
+                    <td><strong>CST ${esc(i.icmsCst)}</strong> ${i.pICMS != null ? `(${fmtNum(i.pICMS, 2)}%)` : ''}<div class="sub-line">ICMS ${fmtMoney(i.vICMS)}</div></td>
+                    <td>${i.temIbsCbs ? `<strong>CST ${esc(i.cstIbsCbs)}</strong><div class="sub-line">IBS ${fmtMoney(i.vIBS)} | CBS ${fmtMoney(i.vCBS)}</div>` : '<span style="color:var(--muted)">Dispensado</span>'}</td>
+                    <td class="num"><strong style="color:var(--primary)">${fmtMoney(i.vItem)}</strong></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('resultContainer').innerHTML = html;
+
+      // Bind XML Tabs
+      document.querySelectorAll('#xmlTabs .xml-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeXmlTab = btn.dataset.tab;
+          document.querySelectorAll('#xmlTabs .xml-tab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderXmlCardBody();
+        });
+      });
+
+      // Bind Rule Filters
+      document.querySelectorAll('#ruleFilters .filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#ruleFilters .filter-pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const f = btn.dataset.filter;
+          document.querySelectorAll('#rulesBody .rule-row').forEach(row => {
+            row.style.display = (f === 'all' || row.dataset.status === f) ? 'flex' : 'none';
+          });
+        });
+      });
+
+      renderXmlCardBody();
+      updateMissionBar();
+    }
+
+    // Histórico
+    function loadHistory() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+    }
+    function saveHistory(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, MAX_HISTORY)));
+      renderHistory();
+    }
+    function addToHistory(data) {
+      const list = loadHistory().filter(item => item.id !== data.id);
+      list.unshift(data);
+      activeHistoryId = data.id;
+      saveHistory(list);
+    }
+
+    function renderHistory() {
+      const list = loadHistory();
+      document.getElementById('histCount').textContent = list.length;
+      const container = document.getElementById('historyList');
+      if (!list.length) {
+        container.innerHTML = '<div class="history-empty">Nenhuma NF-e consultada ainda.</div>';
+        return;
+      }
+      container.innerHTML = list.map(item => {
+        const isOk = item.verdict === 'APROVADO';
+        const isFail = item.verdict === 'REPROVADO';
+        const badgeCls = isFail ? 'badge-fail' : (isOk ? 'badge-ok' : 'badge-warn');
+        const totalVal = item.cabecalho.reformaAtiva ? item.totais.vNFTot : item.totais.vNF;
+        return `
+          <div class="history-item ${item.id === activeHistoryId ? 'active' : ''}" data-id="${esc(item.id)}">
+            <button class="history-del" data-del="${esc(item.id)}" title="Remover">×</button>
+            <div class="history-top">
+              <span class="history-nf">NF ${esc(item.cabecalho.nNF)} / S${esc(item.cabecalho.serie)}</span>
+              <span class="badge ${badgeCls}">${isFail ? 'FAIL' : (isOk ? 'OK' : 'WARN')}</span>
+            </div>
+            <div class="history-meta">
+              <span>${item.cabecalho.reformaAtiva ? '2027 Motor' : '2026 Antigo'}</span>
+              <strong>${fmtMoney(totalVal)}</strong>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.history-item').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target.dataset.del) return;
+          const found = loadHistory().find(x => x.id === el.dataset.id);
+          if (found) { activeHistoryId = found.id; renderHistory(); renderResult(found); }
+        });
+      });
+      container.querySelectorAll('.history-del').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.del;
+          const updated = loadHistory().filter(x => x.id !== id);
+          if (activeHistoryId === id) activeHistoryId = updated[0]?.id || null;
+          saveHistory(updated);
+          if (updated[0]) renderResult(updated[0]);
+        });
+      });
+    }
+
+    async function handleFiles(files) {
+      const arr = Array.from(files || []).filter(f => f.name.toLowerCase().endsWith('.xml'));
+      if (!arr.length) return;
+      let last = null;
+      for (const file of arr) {
+        try {
+          const text = await file.text();
+          const parsed = parseAndValidateXml(text, file.name);
+          addToHistory(parsed);
+          last = parsed;
+        } catch (err) {
+          alert(`Erro ao ler ${file.name}: ${err.message}`);
+        }
+      }
+      if (last) renderResult(last);
+    }
+
+    // Eventos UI & Overlays
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    document.getElementById('btnPick').addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+    dropzone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => { handleFiles(e.target.files); fileInput.value = ''; });
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); handleFiles(e.dataTransfer.files); });
+
+    document.getElementById('btnClearHist').addEventListener('click', () => {
+      if (confirm('Limpar histórico de notas consultadas?')) { activeHistoryId = null; saveHistory([]); }
+    });
+
+    // Overlay Inspetor
+    const taxOverlay = document.getElementById('taxOverlay');
+    document.getElementById('ovClose').addEventListener('click', () => taxOverlay.classList.remove('open'));
+    taxOverlay.addEventListener('click', (e) => { if (e.target === taxOverlay) taxOverlay.classList.remove('open'); });
+    document.getElementById('ovPrev').addEventListener('click', () => {
+      if (activeInspectIdx > 0) { activeInspectIdx--; renderInspectorModal(); }
+    });
+    document.getElementById('ovNext').addEventListener('click', () => {
+      if (activeInspectIdx < currentInspections.length - 1) { activeInspectIdx++; renderInspectorModal(); }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        taxOverlay.classList.remove('open');
+      } else if (taxOverlay.classList.contains('open')) {
+        if (e.key === 'ArrowLeft' && activeInspectIdx > 0) { activeInspectIdx--; renderInspectorModal(); }
+        if (e.key === 'ArrowRight' && activeInspectIdx < currentInspections.length - 1) { activeInspectIdx++; renderInspectorModal(); }
+      }
+    });
+
+    // Init
+    const initial = loadHistory();
+    renderHistory();
+    if (initial.length) {
+      activeHistoryId = initial[0].id;
+      renderHistory();
+      renderResult(initial[0]);
+    }
+  </script>
+</body>
+</html>
