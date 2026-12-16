@@ -6,20 +6,22 @@
   <title>Validador NF-e — Reforma Tributária 2027</title>
   <style>
     :root {
-      /* Paleta Corporativa: Linx (Roxo & Laranja) + TOTVS (Azul) */
-      --linx-purple: #4E2A84;
-      --linx-purple-soft: #F3EFF9;
-      --linx-orange: #F67B21;
-      --linx-orange-soft: #FEF3EB;
+      /* Paleta: Laranja Linx + Azul TOTVS */
       --totvs-blue: #0066CC;
       --totvs-blue-hover: #0052A3;
       --totvs-blue-soft: #EBF4FD;
+      --totvs-blue-border: #BFDBFE;
 
-      --bg: #F2F4F7;
+      --linx-orange: #F67B21;
+      --linx-orange-hover: #E06A14;
+      --linx-orange-soft: #FFF3E8;
+      --linx-orange-border: #FED7AA;
+
+      --bg: #F4F6F9;
       --surface: #FFFFFF;
       --surface-muted: #F8FAFC;
-      --divider: #E2E8F0;
-      --text: #111827;
+      --border: #E2E8F0;
+      --text: #0F172A;
       --text-secondary: #475569;
       --muted: #64748B;
 
@@ -37,7 +39,7 @@
       --xml-val: #FDE68A;
       --xml-comment: #6B7280;
 
-      --radius: 8px;
+      --radius: 10px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -56,7 +58,7 @@
       content: "Solte o arquivo XML para validar";
       position: fixed;
       inset: 0;
-      background: rgba(78, 42, 132, 0.88);
+      background: rgba(0, 102, 204, 0.88);
       color: #fff;
       display: flex;
       align-items: center;
@@ -67,18 +69,18 @@
       pointer-events: none;
     }
 
-    /* Header corporativo plano Linx */
+    /* Header limpo estilo da referência */
     header {
-      background: var(--linx-purple);
-      color: #fff;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 40;
     }
     .header-inner {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
-      padding: 13px 24px;
+      padding: 12px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -90,10 +92,10 @@
       gap: 12px;
     }
     .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 6px;
-      background: var(--linx-orange);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--totvs-blue);
       color: #fff;
       display: flex;
       align-items: center;
@@ -104,14 +106,14 @@
       flex-shrink: 0;
     }
     .brand h1 {
-      font-size: 15.5px;
-      font-weight: 600;
-      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
       letter-spacing: -0.01em;
     }
     .brand p {
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.78);
+      color: var(--muted);
     }
 
     .header-actions {
@@ -124,9 +126,9 @@
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       padding: 8px 14px;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -143,18 +145,10 @@
       background: var(--linx-orange);
       color: #fff;
     }
-    .btn-orange:hover { background: #E06B14; }
-    .btn-header-ghost {
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.25);
-      background: rgba(255, 255, 255, 0.1);
-    }
-    .btn-header-ghost:hover {
-      background: rgba(255, 255, 255, 0.18);
-    }
+    .btn-orange:hover { background: var(--linx-orange-hover); }
     .btn-ghost {
       color: var(--text-secondary);
-      border-color: var(--divider);
+      border-color: var(--border);
       background: var(--surface);
     }
     .btn-ghost:hover {
@@ -168,25 +162,25 @@
     .btn-text:hover { color: var(--fail); }
 
     .count-tag {
-      background: rgba(255, 255, 255, 0.22);
-      color: #fff;
+      background: var(--linx-orange-soft);
+      color: #C25406;
       font-size: 11px;
       font-weight: 700;
       padding: 1px 6px;
-      border-radius: 4px;
+      border-radius: 6px;
     }
 
     /* Container Principal */
     .container {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
-      padding: 28px 24px 56px;
+      padding: 24px 24px 56px;
     }
 
     /* Dropzone Inicial */
     .empty-dropzone {
       background: var(--surface);
-      border: 1px dashed #CBD5E1;
+      border: 1.5px dashed #CBD5E1;
       border-radius: var(--radius);
       padding: 64px 24px;
       text-align: center;
@@ -199,24 +193,16 @@
       border-color: var(--totvs-blue);
       background: var(--totvs-blue-soft);
     }
-    .empty-dropzone h2 {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-    .empty-dropzone p {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 20px;
-    }
+    .empty-dropzone h2 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .empty-dropzone p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
 
-    /* Tags de Status */
+    /* Tags / Pills */
     .tag {
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
-      border-radius: 4px;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
       font-size: 11.5px;
       font-weight: 600;
       white-space: nowrap;
@@ -224,27 +210,39 @@
     .tag-ok { background: var(--ok-bg); color: var(--ok); }
     .tag-fail { background: var(--fail-bg); color: var(--fail); }
     .tag-warn { background: var(--warn-bg); color: var(--warn); }
-    .tag-purple { background: var(--linx-purple-soft); color: var(--linx-purple); }
     .tag-blue { background: var(--totvs-blue-soft); color: var(--totvs-blue); }
     .tag-orange { background: var(--linx-orange-soft); color: #C25406; }
 
-    /* Painel Principal do Resultado */
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-family: Consolas, monospace;
+    }
+
+    /* Card Principal */
     .workspace {
       background: var(--surface);
-      border: 1px solid var(--divider);
-      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
       overflow: hidden;
     }
 
     /* Cabeçalho da Nota */
     .note-header {
-      padding: 22px 24px;
-      border-bottom: 1px solid var(--divider);
+      padding: 20px 24px 16px;
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 14px;
     }
     .note-title-row {
       display: flex;
@@ -254,53 +252,79 @@
     }
     .note-title-row h2 {
       font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
-    .note-meta {
+    .note-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
       font-size: 12.5px;
+      color: var(--muted);
+    }
+    .note-date {
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 4px;
+    }
+
+    /* 4 KPI Cards como na referência */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      padding: 0 24px 20px;
+    }
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .kpi-card.highlight {
+      border-color: var(--totvs-blue);
+      background: #FAFCFF;
+    }
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 6px;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-card.highlight .kpi-val {
+      color: var(--totvs-blue);
+    }
+    .kpi-sub {
+      font-size: 11.5px;
       color: var(--muted);
       margin-top: 4px;
     }
 
-    /* Faixa de Totais (limpa, sem cards separados) */
-    .metrics-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      border-bottom: 1px solid var(--divider);
-      background: var(--surface-muted);
-    }
-    .metric-cell {
-      padding: 14px 24px;
-      border-right: 1px solid var(--divider);
-    }
-    .metric-cell:last-child { border-right: none; }
-    .metric-label {
-      font-size: 11.5px;
-      color: var(--muted);
-      font-weight: 500;
-      display: block;
-    }
-    .metric-value {
-      font-size: 18px;
-      font-weight: 600;
-      color: var(--text);
-      margin-top: 2px;
-      font-variant-numeric: tabular-nums;
-    }
-    .metric-value.accent { color: var(--linx-purple); }
-    .metric-sub {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    /* Abas principais (Underline style) */
+    /* Abas principais */
     .main-tabs {
       display: flex;
-      gap: 4px;
+      gap: 6px;
       padding: 0 24px;
-      border-bottom: 1px solid var(--divider);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
       overflow-x: auto;
     }
     .main-tab {
@@ -320,88 +344,19 @@
     }
     .main-tab:hover { color: var(--text); }
     .main-tab.active {
-      color: var(--linx-purple);
-      border-bottom-color: var(--linx-purple);
+      color: var(--totvs-blue);
+      border-bottom-color: var(--totvs-blue);
       font-weight: 600;
     }
 
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* Lista de Auditoria (limpa, sem caixas aninhadas) */
-    .audit-toolbar {
-      padding: 14px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      border-bottom: 1px solid var(--divider);
-    }
-    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
-    .filter-btn {
-      background: transparent;
-      border: 1px solid var(--divider);
-      padding: 4px 11px;
-      border-radius: var(--radius);
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-    .filter-btn:hover { background: var(--surface-muted); }
-    .filter-btn.active {
-      background: var(--linx-purple);
-      color: #fff;
-      border-color: var(--linx-purple);
-    }
-
-    .rule-list { divide-y: 1px solid var(--divider); }
-    .rule-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      padding: 14px 24px;
-      border-bottom: 1px solid var(--divider);
-    }
-    .rule-item:last-child { border-bottom: none; }
-    .rule-item.fail { background: #FFF8F8; }
-    .rule-item.warn { background: #FFFDF5; }
-
-    .rule-dot {
-      width: 20px;
-      height: 20px;
-      border-radius: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 700;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-    .rule-item.ok .rule-dot { background: var(--ok-bg); color: var(--ok); }
-    .rule-item.fail .rule-dot { background: var(--fail); color: #fff; }
-    .rule-item.warn .rule-dot { background: var(--linx-orange); color: #fff; }
-
-    .rule-body { flex: 1; }
-    .rule-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
-    .rule-code { color: var(--muted); font-weight: 500; font-family: Consolas, monospace; font-size: 12px; margin-right: 6px; }
-    .rule-detail { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
-    .rule-diff {
-      display: inline-flex;
-      gap: 16px;
-      margin-top: 6px;
-      font-size: 12px;
-      font-family: Consolas, monospace;
-      color: var(--text-secondary);
-    }
-
     /* Raio-X XML */
     .xml-toolbar {
       padding: 12px 24px;
       background: var(--surface-muted);
-      border-bottom: 1px solid var(--divider);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -412,11 +367,11 @@
     .xml-tab {
       background: var(--surface);
       color: var(--text-secondary);
-      border: 1px solid var(--divider);
-      padding: 5px 11px;
-      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 7px;
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
     }
     .xml-tab:hover { color: var(--text); border-color: #CBD5E1; }
@@ -433,47 +388,175 @@
       padding: 18px 24px;
       font-family: "Cascadia Code", Consolas, "Courier New", monospace;
       font-size: 12.5px;
-      line-height: 1.8;
+      line-height: 1.85;
       overflow-x: auto;
     }
     .xml-line {
       display: flex;
       align-items: center;
       white-space: nowrap;
+      padding: 1px 0;
     }
     .xml-comment { color: var(--xml-comment); font-style: italic; }
     .xml-tag { color: var(--xml-tag); }
     .xml-attr { color: var(--xml-attr); }
     .xml-val { color: var(--xml-val); font-weight: 600; }
 
+    /* Botão "Clique" sinalizando campos interativos no Raio-X XML */
     .xml-clickable {
       display: inline-flex;
       align-items: center;
-      padding: 0 5px;
-      border-radius: 4px;
+      gap: 8px;
+      padding: 2px 8px;
+      margin: 1px 0;
+      border-radius: 6px;
+      background: rgba(0, 102, 204, 0.14);
+      border: 1px solid rgba(125, 211, 252, 0.28);
       cursor: pointer;
-      border-bottom: 1px dashed rgba(246, 123, 33, 0.7);
-      transition: background 0.12s;
+      transition: background 0.14s, border-color 0.14s, transform 0.12s;
     }
     .xml-clickable:hover {
       background: rgba(0, 102, 204, 0.28);
-      border-bottom-color: #7DD3FC;
+      border-color: #7DD3FC;
+      transform: translateX(2px);
+    }
+    .xml-clickable.inspected {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(52, 211, 153, 0.38);
     }
     .xml-clickable.has-fail {
-      background: rgba(200, 30, 30, 0.25);
-      border-bottom-color: #FCA5A5;
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(248, 113, 113, 0.55);
+    }
+    .xml-pill {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--linx-orange);
+      color: #fff;
+      letter-spacing: 0.01em;
+    }
+    .xml-clickable.inspected .xml-pill {
+      background: rgba(16, 185, 129, 0.25);
+      color: #6EE7B7;
+    }
+    .xml-clickable.has-fail .xml-pill {
+      background: #DC2626;
+      color: #fff;
     }
 
-    /* Tabela de Itens */
+    /* Auditoria (como na referência) */
+    .audit-toolbar {
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .filter-btn:hover { background: var(--surface-muted); }
+    .filter-btn.active {
+      background: var(--totvs-blue);
+      color: #fff;
+      border-color: var(--totvs-blue);
+    }
+    .audit-summary-txt {
+      font-size: 12px;
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    .rule-list {
+      padding: 0 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rule-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .rule-item.fail { background: #FFF8F8; border-color: #FECACA; }
+    .rule-item.warn { background: #FFFBEB; border-color: #FDE68A; }
+
+    .rule-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .rule-item.ok .rule-dot { background: var(--ok-bg); color: var(--ok); }
+    .rule-item.fail .rule-dot { background: var(--fail); color: #fff; }
+    .rule-item.warn .rule-dot { background: var(--linx-orange); color: #fff; }
+
+    .rule-body { flex: 1; min-width: 0; }
+    .rule-title-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rule-code {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .rule-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .rule-detail { font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; }
+    .rule-diff {
+      display: inline-flex;
+      gap: 14px;
+      margin-top: 5px;
+      font-size: 12px;
+      font-family: Consolas, monospace;
+      color: var(--text-secondary);
+    }
+
+    /* Tabela de Itens + Árvore Expansível */
+    .items-hint-bar {
+      padding: 10px 24px;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th {
       text-align: left;
       padding: 11px 16px;
       background: var(--surface-muted);
-      border-bottom: 1px solid var(--divider);
-      font-size: 11.5px;
-      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.03em;
@@ -481,10 +564,118 @@
     }
     td {
       padding: 12px 16px;
-      border-bottom: 1px solid var(--divider);
+      border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
-    tr:last-child td { border-bottom: none; }
+    .item-row {
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .item-row:hover { background: var(--totvs-blue-soft); }
+    .item-row.expanded { background: #F0F7FF; }
+    .item-chevron {
+      display: inline-block;
+      width: 16px;
+      color: var(--totvs-blue);
+      font-weight: 700;
+      transition: transform 0.15s;
+    }
+    .item-row.expanded .item-chevron { transform: rotate(90deg); }
+
+    .item-detail-row { display: none; background: #F8FAFC; }
+    .item-detail-row.open { display: table-row; }
+    .item-detail-cell { padding: 18px 24px 20px; border-bottom: 1px solid var(--border); }
+
+    /* Árvore de Composição e Tributação do Item */
+    .item-tree-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .item-tree-grid { grid-template-columns: 1fr; }
+    }
+    .tree-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .tree-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--totvs-blue);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tree-box-title.orange { color: #C25406; }
+
+    .tree-ul { list-style: none; font-size: 12.5px; }
+    .tree-ul li {
+      position: relative;
+      padding: 4px 0 4px 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-left: 1.5px solid #CBD5E1;
+      margin-left: 6px;
+    }
+    .tree-ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 13px;
+      width: 11px;
+      border-top: 1.5px solid #CBD5E1;
+    }
+    .tree-ul li:last-child { border-left-color: transparent; }
+    .tree-ul li:last-child::after {
+      content: "";
+      position: absolute;
+      left: -1.5px;
+      top: 0;
+      height: 13px;
+      border-left: 1.5px solid #CBD5E1;
+    }
+    .tree-label { color: var(--text-secondary); }
+    .tree-label code {
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      background: var(--surface-muted);
+      padding: 1px 4px;
+      border-radius: 4px;
+      color: var(--text);
+    }
+    .tree-val { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .tree-val.accent { color: var(--totvs-blue); }
+    .tree-val.orange { color: #C25406; }
+
+    .tree-xml-preview {
+      margin-top: 14px;
+      background: var(--xml-bg);
+      color: var(--xml-text);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+    .tree-xml-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
     .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .mono { font-family: Consolas, "Courier New", monospace; font-size: 12px; }
     .sub-line { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
@@ -500,111 +691,73 @@
       display: block;
       font-size: 11.5px;
       color: var(--muted);
-      font-weight: 500;
+      font-weight: 600;
       margin-bottom: 3px;
     }
-    .info-item span {
-      font-size: 13.5px;
-      font-weight: 500;
-      color: var(--text);
-      word-break: break-word;
-    }
+    .info-item span { font-size: 13.5px; font-weight: 500; word-break: break-word; }
 
-    /* Drawer de Histórico (em outro lugar) */
+    /* Drawer de Histórico */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(17, 24, 39, 0.4);
+      background: rgba(15, 23, 42, 0.4);
       z-index: 90;
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.2s, visibility 0.2s;
     }
     .drawer-backdrop.open { opacity: 1; visibility: visible; }
-
     .drawer {
       position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      max-width: 360px;
+      top: 0; right: 0; bottom: 0;
+      width: 100%; max-width: 360px;
       background: var(--surface);
-      border-left: 1px solid var(--divider);
+      border-left: 1px solid var(--border);
       z-index: 95;
-      display: flex;
-      flex-direction: column;
+      display: flex; flex-direction: column;
       transform: translateX(100%);
       transition: transform 0.22s ease;
     }
     .drawer.open { transform: translateX(0); }
     .drawer-header {
       padding: 16px 20px;
-      border-bottom: 1px solid var(--divider);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
     }
-    .drawer-header h2 { font-size: 15px; font-weight: 600; }
+    .drawer-header h2 { font-size: 15px; font-weight: 700; }
     .drawer-actions { display: flex; align-items: center; gap: 8px; }
     .drawer-close {
-      background: none;
-      border: none;
-      font-size: 20px;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 2px 6px;
+      background: none; border: none; font-size: 20px;
+      color: var(--muted); cursor: pointer; padding: 2px 6px;
     }
     .drawer-close:hover { color: var(--text); }
-
-    .history-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 8px 0;
-    }
-    .history-empty {
-      padding: 40px 20px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-    }
+    .history-list { flex: 1; overflow-y: auto; }
+    .history-empty { padding: 40px 20px; text-align: center; color: var(--muted); font-size: 13px; }
     .history-item {
       padding: 12px 20px;
-      border-bottom: 1px solid var(--divider);
+      border-bottom: 1px solid var(--border);
       cursor: pointer;
       position: relative;
       transition: background 0.12s;
     }
     .history-item:hover { background: var(--surface-muted); }
     .history-item.active {
-      background: var(--linx-purple-soft);
-      border-left: 3px solid var(--linx-purple);
+      background: var(--totvs-blue-soft);
+      border-left: 3px solid var(--totvs-blue);
     }
     .history-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-right: 22px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding-right: 22px;
     }
-    .history-nf { font-weight: 600; font-size: 13.5px; }
+    .history-nf { font-weight: 700; font-size: 13.5px; }
     .history-meta {
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      margin-top: 4px;
+      font-size: 12px; color: var(--muted);
+      display: flex; justify-content: space-between; margin-top: 4px;
     }
     .history-del {
-      position: absolute;
-      top: 12px;
-      right: 14px;
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 15px;
-      cursor: pointer;
-      opacity: 0;
+      position: absolute; top: 12px; right: 14px;
+      background: none; border: none; color: var(--muted);
+      font-size: 15px; cursor: pointer; opacity: 0;
     }
     .history-item:hover .history-del { opacity: 1; }
     .history-del:hover { color: var(--fail); }
@@ -613,86 +766,62 @@
     .overlay-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(17, 24, 39, 0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 120;
-      opacity: 0;
-      visibility: hidden;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; z-index: 120;
+      opacity: 0; visibility: hidden;
       transition: opacity 0.18s, visibility 0.18s;
     }
     .overlay-backdrop.open { opacity: 1; visibility: visible; }
     .overlay-modal {
       background: var(--surface);
-      border-radius: var(--radius);
-      width: 100%;
-      max-width: 560px;
-      max-height: 90vh;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%; max-width: 560px; max-height: 90vh;
       overflow-y: auto;
     }
     .overlay-header {
       padding: 16px 20px;
-      border-bottom: 1px solid var(--divider);
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
     }
     .overlay-tag-chip {
       display: inline-block;
       font-family: Consolas, monospace;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 12px; font-weight: 700;
       color: var(--totvs-blue);
       margin-bottom: 3px;
     }
-    .overlay-header h3 { font-size: 16px; font-weight: 600; }
-    .overlay-body {
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+    .overlay-header h3 { font-size: 16px; font-weight: 700; }
+    .overlay-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
     .ov-value-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--divider);
+      display: flex; align-items: baseline; justify-content: space-between;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
     }
     .ov-value-label { font-size: 12px; color: var(--muted); }
-    .ov-value-num { font-size: 22px; font-weight: 600; color: var(--linx-purple); }
+    .ov-value-num { font-size: 22px; font-weight: 700; color: var(--totvs-blue); }
     .ov-block h4 {
-      font-size: 11.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      margin-bottom: 5px;
-      font-weight: 600;
+      font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--muted); margin-bottom: 5px; font-weight: 700;
     }
     .ov-explain { font-size: 13.5px; color: var(--text-secondary); }
     .ov-formula {
       background: var(--xml-bg);
       color: #E5E7EB;
-      border-radius: var(--radius);
+      border-radius: 8px;
       padding: 12px 14px;
       font-family: Consolas, monospace;
-      font-size: 12.5px;
-      line-height: 1.6;
+      font-size: 12.5px; line-height: 1.6;
       border-left: 3px solid var(--linx-orange);
     }
-    .ov-formula .hl { color: #FDE68A; font-weight: 600; }
+    .ov-formula .hl { color: #FDE68A; font-weight: 700; }
     .ov-formula .op { color: #7DD3FC; }
-    .ov-formula .res { color: #6EE7B7; font-weight: 600; }
+    .ov-formula .res { color: #6EE7B7; font-weight: 700; }
     .overlay-footer {
       padding: 12px 20px;
-      border-top: 1px solid var(--divider);
+      border-top: 1px solid var(--border);
       background: var(--surface-muted);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between;
     }
     .ov-nav { display: flex; gap: 8px; }
   </style>
@@ -708,7 +837,7 @@
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn btn-header-ghost" id="btnOpenHistory">
+        <button type="button" class="btn btn-ghost" id="btnOpenHistory">
           Histórico <span class="count-tag" id="histCount">0</span>
         </button>
         <button type="button" class="btn btn-orange" id="btnPick">Importar XML</button>
@@ -758,7 +887,7 @@
             <div class="ov-value-label">Valor no XML</div>
             <div class="ov-value-num" id="ovValue">R$ 0,00</div>
           </div>
-          <span class="tag tag-ok" id="ovStatusBadge">OK</span>
+          <span class="tag tag-ok" id="ovStatusBadge">Consistente</span>
         </div>
 
         <div class="ov-block">
@@ -788,6 +917,7 @@
 
   <script>
     const STORAGE_KEY = 'degust_validador_nfe_2027_interativo_hist_v1';
+    const GAME_KEY = 'degust_validador_nfe_2027_game_v1';
     const MAX_HISTORY = 25;
     const TOL = 0.02;
 
@@ -850,6 +980,18 @@
     }
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function loadSeen() {
+      try {
+        const g = JSON.parse(localStorage.getItem(GAME_KEY) || '{}');
+        return { inspectedByNote: g.inspectedByNote || {} };
+      } catch {
+        return { inspectedByNote: {} };
+      }
+    }
+    function saveSeen(g) {
+      localStorage.setItem(GAME_KEY, JSON.stringify(g));
     }
 
     function parseAndValidateXml(xmlText, fileName) {
@@ -931,6 +1073,8 @@
           pICMS: icmsEl ? numAt(icmsEl, 'pICMS') : null,
           pRedBC: icmsEl ? numAt(icmsEl, 'pRedBC') : null,
           vICMS: icmsEl ? (numAt(icmsEl, 'vICMS') ?? 0) : 0,
+          vICMSST: icmsEl ? (numAt(icmsEl, 'vICMSST') ?? 0) : 0,
+          vFCPST: icmsEl ? (numAt(icmsEl, 'vFCPST') ?? 0) : 0,
           vICMSDeson: icmsEl ? (numAt(icmsEl, 'vICMSDeson') ?? 0) : 0,
           indDeduzDeson: icmsEl ? (numAt(icmsEl, 'indDeduzDeson') ?? 0) : 0,
           vIPI: ipiTrib ? (numAt(ipiTrib, 'vIPI') ?? 0) : 0,
@@ -1205,7 +1349,7 @@
 
         if (item.vItem != null) {
           const desonDed = item.indDeduzDeson === 1 ? item.vICMSDeson : 0;
-          const vItemCalc = item.vProd - item.vDesc + item.vFrete + item.vSeg + item.vOutro + item.vIPI + item.vIPIDevol - desonDed + item.vIBS + item.vCBS;
+          const vItemCalc = item.vProd - item.vDesc + item.vFrete + item.vSeg + item.vOutro + item.vIPI + item.vIPIDevol + item.vICMSST + item.vFCPST - desonDed + item.vIBS + item.vCBS;
           list.push({
             key: `${prefix}-vItem`,
             tab: prefix,
@@ -1299,6 +1443,16 @@
       const item = currentInspections[activeInspectIdx];
       if (!item || !currentData) return;
 
+      const g = loadSeen();
+      const noteId = currentData.id;
+      const seen = g.inspectedByNote[noteId] || [];
+      if (!seen.includes(item.key)) {
+        seen.push(item.key);
+        g.inspectedByNote[noteId] = seen;
+        saveSeen(g);
+        renderXmlCardBody();
+      }
+
       document.getElementById('ovTagChip').textContent = item.tag;
       document.getElementById('ovTitle').textContent = item.title;
       document.getElementById('ovValue').textContent = item.value;
@@ -1320,10 +1474,10 @@
         ruleBox.style.display = 'block';
         const dotChar = item.rule.status === 'ok' ? '✓' : (item.rule.status === 'fail' ? '✕' : '!');
         document.getElementById('ovRuleContent').innerHTML = `
-          <div class="rule-item ${item.rule.status}" style="padding:10px 12px;border:1px solid var(--divider);border-radius:var(--radius)">
+          <div class="rule-item ${item.rule.status}">
             <div class="rule-dot">${dotChar}</div>
             <div class="rule-body">
-              <div class="rule-title"><span class="rule-code">${esc(item.rule.code)}</span>${esc(item.rule.title)}</div>
+              <div class="rule-title-line"><span class="rule-code">${esc(item.rule.code)}</span><span class="rule-title">${esc(item.rule.title)}</span></div>
               <div class="rule-detail">${esc(item.rule.detail)}</div>
             </div>
           </div>
@@ -1337,13 +1491,18 @@
     }
 
     function xmlChip(key, tagName, valText, indent = 2, hasFail = false) {
+      const g = loadSeen();
+      const seen = (currentData && g.inspectedByNote[currentData.id]) || [];
+      const isSeen = seen.includes(key);
       const pad = '&nbsp;'.repeat(indent * 2);
-      const cls = `xml-clickable ${hasFail ? 'has-fail' : ''}`;
+      const cls = `xml-clickable ${isSeen ? 'inspected' : ''} ${hasFail ? 'has-fail' : ''}`;
+      const pill = hasFail ? 'ALERTA' : (isSeen ? '✓ Visto' : 'Clique aqui');
       return `
         <div class="xml-line">
           <span>${pad}</span>
-          <span class="${cls}" data-inspect="${esc(key)}" title="Clique para ver memória de cálculo">
+          <span class="${cls}" data-inspect="${esc(key)}" title="Clique para ver cálculo e explicação">
             <span class="xml-tag">&lt;${esc(tagName)}&gt;</span><span class="xml-val">${esc(valText)}</span><span class="xml-tag">&lt;/${esc(tagName)}&gt;</span>
+            <span class="xml-pill">${pill}</span>
           </span>
         </div>
       `;
@@ -1352,6 +1511,21 @@
     function xmlStatic(text, indent = 1, isComment = false) {
       const pad = '&nbsp;'.repeat(indent * 2);
       return `<div class="xml-line"><span>${pad}</span><span class="${isComment ? 'xml-comment' : 'xml-tag'}">${text}</span></div>`;
+    }
+
+    function buildItemXmlSnippet(item) {
+      let lines = [];
+      lines.push(`&lt;det <span class="xml-attr">nItem="${esc(item.nItem)}"</span>&gt;`);
+      lines.push(`  &lt;prod&gt;&lt;cProd&gt;<span class="xml-val">${esc(item.cProd)}</span>&lt;/cProd&gt; &lt;CFOP&gt;<span class="xml-val">${esc(item.cfop)}</span>&lt;/CFOP&gt; &lt;vProd&gt;<span class="xml-val">${item.vProd.toFixed(2)}</span>&lt;/vProd&gt;${item.vProdLiq != null ? ` &lt;vProdLiq&gt;<span class="xml-val">${item.vProdLiq.toFixed(2)}</span>&lt;/vProdLiq&gt;` : ''}&lt;/prod&gt;`);
+      lines.push(`  &lt;imposto&gt;`);
+      lines.push(`    &lt;ICMS&gt;&lt;${esc(item.icmsTag)}&gt;&lt;CST&gt;<span class="xml-val">${esc(item.icmsCst)}</span>&lt;/CST&gt; &lt;vBC&gt;<span class="xml-val">${item.vBC.toFixed(2)}</span>&lt;/vBC&gt; &lt;vICMS&gt;<span class="xml-val">${item.vICMS.toFixed(2)}</span>&lt;/vICMS&gt;&lt;/${esc(item.icmsTag)}&gt;&lt;/ICMS&gt;`);
+      if (item.temIbsCbs) {
+        lines.push(`    &lt;IBSCBS&gt;&lt;CST&gt;<span class="xml-val">${esc(item.cstIbsCbs)}</span>&lt;/CST&gt; &lt;cClassTrib&gt;<span class="xml-val">${esc(item.cClassTrib || '—')}</span>&lt;/cClassTrib&gt; &lt;vBC&gt;<span class="xml-val">${item.vBCIBSCBS.toFixed(2)}</span>&lt;/vBC&gt; &lt;vIBS&gt;<span class="xml-val">${item.vIBS.toFixed(2)}</span>&lt;/vIBS&gt; &lt;vCBS&gt;<span class="xml-val">${item.vCBS.toFixed(2)}</span>&lt;/vCBS&gt;&lt;/IBSCBS&gt;`);
+      }
+      lines.push(`  &lt;/imposto&gt;`);
+      if (item.vItem != null) lines.push(`  &lt;vItem&gt;<span class="xml-val">${item.vItem.toFixed(2)}</span>&lt;/vItem&gt;`);
+      lines.push(`&lt;/det&gt;`);
+      return lines.join('\n');
     }
 
     function renderXmlCardBody() {
@@ -1458,37 +1632,39 @@
               <div class="note-title-row">
                 <h2>NF-e ${esc(c.nNF)} <span style="color:var(--muted);font-weight:400">/ Série ${esc(c.serie)}</span></h2>
                 <span class="tag ${vTag}">${esc(data.verdict)}</span>
-                <span class="tag ${c.reformaAtiva ? 'tag-purple' : 'tag-blue'}">
+                <span class="tag ${c.reformaAtiva ? 'tag-blue' : 'tag-orange'}">
                   ${c.reformaAtiva ? 'Pós-Virada 2027' : 'Pré-Virada 2026'}
                 </span>
                 ${c.cStat ? `<span class="tag ${c.cStat === '100' ? 'tag-ok' : 'tag-orange'}">SEFAZ ${esc(c.cStat)}</span>` : ''}
               </div>
-              <div class="note-meta">
-                ${esc(c.fileName)} • ${esc(c.emitNome)} • Validado em ${esc(data.checkedAt)}
+              <div class="note-sub-row">
+                <span class="meta-chip">&lt;&gt; ${esc(c.fileName)}</span>
+                <span>${esc(c.emitNome)}</span>
               </div>
             </div>
+            <div class="note-date">Validado em ${esc(data.checkedAt)}</div>
           </div>
 
-          <div class="metrics-strip">
-            <div class="metric-cell">
-              <span class="metric-label">Produtos (vProd)</span>
-              <div class="metric-value">${fmtMoney(t.vProd)}</div>
-              <div class="metric-sub">Desc: ${fmtMoney(t.vDesc)}</div>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top"><span>Produtos (vProd)</span></div>
+              <div class="kpi-val">${fmtMoney(t.vProd)}</div>
+              <div class="kpi-sub">Desc: ${fmtMoney(t.vDesc)}</div>
             </div>
-            <div class="metric-cell">
-              <span class="metric-label">Clássico (vNF)</span>
-              <div class="metric-value">${fmtMoney(t.vNF)}</div>
-              <div class="metric-sub">ICMS: ${fmtMoney(t.vICMS)}</div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span>Clássico (vNF)</span></div>
+              <div class="kpi-val">${fmtMoney(t.vNF)}</div>
+              <div class="kpi-sub">ICMS: ${fmtMoney(t.vICMS)}</div>
             </div>
-            <div class="metric-cell">
-              <span class="metric-label">IBS + CBS</span>
-              <div class="metric-value">${fmtMoney(t.vIBS + t.vCBS)}</div>
-              <div class="metric-sub">IBS: ${fmtMoney(t.vIBS)} • CBS: ${fmtMoney(t.vCBS)}</div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span>IBS + CBS</span></div>
+              <div class="kpi-val">${fmtMoney(t.vIBS + t.vCBS)}</div>
+              <div class="kpi-sub">IBS: ${fmtMoney(t.vIBS)} • CBS: ${fmtMoney(t.vCBS)}</div>
             </div>
-            <div class="metric-cell">
-              <span class="metric-label">Total c/ Tributos (vNFTot)</span>
-              <div class="metric-value accent">${fmtMoney(t.vNFTot)}</div>
-              <div class="metric-sub">Pagamento: ${fmtMoney(t.netPag)}</div>
+            <div class="kpi-card highlight">
+              <div class="kpi-top"><span>Total c/ Tributos (vNFTot)</span></div>
+              <div class="kpi-val">${fmtMoney(t.vNFTot)}</div>
+              <div class="kpi-sub">Pagamento: ${fmtMoney(t.netPag)}</div>
             </div>
           </div>
 
@@ -1508,7 +1684,7 @@
             </button>
           </nav>
 
-          <!-- Painel: Raio-X XML -->
+          <!-- Painel 1: Raio-X XML -->
           <section class="tab-panel ${activeMainTab === 'xml' ? 'active' : ''}" data-panel="xml">
             <div class="xml-toolbar">
               <div class="xml-tabs" id="xmlTabs">
@@ -1521,12 +1697,12 @@
                   &lt;total&gt; e &lt;pag&gt;
                 </button>
               </div>
-              <span class="xml-hint">Clique nos campos sublinhados para ver a memória de cálculo</span>
+              <span class="xml-hint">Clique nos botões laranja para ver a memória de cálculo</span>
             </div>
             <div class="xml-body" id="xmlInteractiveBody"></div>
           </section>
 
-          <!-- Painel: Auditoria -->
+          <!-- Painel 2: Auditoria -->
           <section class="tab-panel ${activeMainTab === 'auditoria' ? 'active' : ''}" data-panel="auditoria">
             <div class="audit-toolbar">
               <div class="filter-group" id="ruleFilters">
@@ -1535,13 +1711,17 @@
                 <button type="button" class="filter-btn" data-filter="warn">Alertas (${data.counts.warn})</button>
                 <button type="button" class="filter-btn" data-filter="ok">OK (${data.counts.ok})</button>
               </div>
+              <span class="audit-summary-txt">${data.counts.ok} de ${data.rules.length} regras aprovadas</span>
             </div>
             <div class="rule-list" id="rulesBody">
               ${sortedRules.map(r => `
                 <div class="rule-item ${r.status}" data-status="${r.status}">
                   <div class="rule-dot">${r.status === 'ok' ? '✓' : (r.status === 'fail' ? '✕' : '!')}</div>
                   <div class="rule-body">
-                    <div class="rule-title"><span class="rule-code">${esc(r.code)}</span>${esc(r.title)}</div>
+                    <div class="rule-title-line">
+                      <span class="rule-code">${esc(r.code)}</span>
+                      <span class="rule-title">${esc(r.title)}</span>
+                    </div>
                     <div class="rule-detail">${esc(r.detail)}${r.impact ? ` — <strong>${esc(r.impact)}</strong>` : ''}</div>
                     ${(r.expected != null || r.actual != null) ? `
                       <div class="rule-diff">
@@ -1550,13 +1730,17 @@
                       </div>
                     ` : ''}
                   </div>
+                  <span class="tag ${r.status === 'ok' ? 'tag-ok' : (r.status === 'fail' ? 'tag-fail' : 'tag-warn')}">
+                    ${r.status === 'ok' ? 'OK' : (r.status === 'fail' ? 'FALHA' : 'ALERTA')}
+                  </span>
                 </div>
               `).join('')}
             </div>
           </section>
 
-          <!-- Painel: Itens -->
+          <!-- Painel 3: Itens (com árvore expansível ao clicar) -->
           <section class="tab-panel ${activeMainTab === 'itens' ? 'active' : ''}" data-panel="itens">
+            <div class="items-hint-bar">Clique em qualquer item para expandir a árvore de valores, tributação, composição nos totais e XML.</div>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -1567,15 +1751,57 @@
                 </thead>
                 <tbody>
                   ${data.itens.map(i => `
-                    <tr>
-                      <td class="mono">${esc(i.nItem)}</td>
+                    <tr class="item-row" data-item-toggle="${esc(i.nItem)}">
+                      <td class="mono"><span class="item-chevron">▸</span> ${esc(i.nItem)}</td>
                       <td><strong>${esc(i.cProd)}</strong> • CFOP ${esc(i.cfop)}<div class="sub-line">${esc(i.xProd).slice(0, 52)}</div></td>
                       <td class="num">${fmtNum(i.qCom, 2)} ${esc(i.uCom)} × ${fmtMoney(i.vUnCom)}</td>
                       <td class="num">${fmtMoney(i.vProd)}</td>
                       <td class="num">${i.vProdLiq != null ? fmtMoney(i.vProdLiq) : '—'}</td>
                       <td>CST ${esc(i.icmsCst)} ${i.pICMS != null ? `(${fmtNum(i.pICMS, 2)}%)` : ''}<div class="sub-line">${fmtMoney(i.vICMS)}</div></td>
                       <td>${i.temIbsCbs ? `CST ${esc(i.cstIbsCbs)}<div class="sub-line">IBS ${fmtMoney(i.vIBS)} • CBS ${fmtMoney(i.vCBS)}</div>` : '<span style="color:var(--muted)">Dispensado</span>'}</td>
-                      <td class="num"><strong>${fmtMoney(i.vItem)}</strong></td>
+                      <td class="num"><strong style="color:var(--totvs-blue)">${fmtMoney(i.vItem)}</strong></td>
+                    </tr>
+                    <tr class="item-detail-row" data-item-detail="${esc(i.nItem)}">
+                      <td colspan="8" class="item-detail-cell">
+                        <div class="item-tree-grid">
+                          <div class="tree-box">
+                            <div class="tree-box-title">Árvore de Valores &amp; Tributação</div>
+                            <ul class="tree-ul">
+                              <li><span class="tree-label">Produto bruto (<code>vProd</code>)</span><span class="tree-val">${fmtMoney(i.vProd)}</span></li>
+                              ${i.vDesc ? `<li><span class="tree-label">Desconto (<code>- vDesc</code>)</span><span class="tree-val">- ${fmtMoney(i.vDesc)}</span></li>` : ''}
+                              ${(i.vFrete + i.vSeg + i.vOutro) > 0 ? `<li><span class="tree-label">Acessórias (<code>Frete/Seg/Out</code>)</span><span class="tree-val">+ ${fmtMoney(i.vFrete + i.vSeg + i.vOutro)}</span></li>` : ''}
+                              ${i.vProdLiq != null ? `<li><span class="tree-label">Líquido s/ tributos (<code>vProdLiq</code>)</span><span class="tree-val">${fmtMoney(i.vProdLiq)}</span></li>` : ''}
+                              <li><span class="tree-label">ICMS <code>${esc(i.icmsTag)}</code> (CST ${esc(i.icmsCst)} • ${fmtNum(i.pICMS ?? 0, 2)}%)</span><span class="tree-val">${fmtMoney(i.vICMS)}</span></li>
+                              ${i.temIbsCbs ? `
+                                <li><span class="tree-label">Base IBS/CBS (<code>vBC</code> • CST ${esc(i.cstIbsCbs)})</span><span class="tree-val">${fmtMoney(i.vBCIBSCBS)}</span></li>
+                                <li><span class="tree-label">IBS UF (${fmtNum(i.pIBSUF ?? 0, 2)}%) + Mun (${fmtNum(i.pIBSMun ?? 0, 2)}%)</span><span class="tree-val">${fmtMoney(i.vIBS)}</span></li>
+                                <li><span class="tree-label">CBS Federal (${fmtNum(i.pCBS ?? 0, 2)}%)</span><span class="tree-val">${fmtMoney(i.vCBS)}</span></li>
+                              ` : ''}
+                              <li><span class="tree-label"><strong>Total do Item (<code>vItem</code>)</strong></span><span class="tree-val accent">${fmtMoney(i.vItem)}</span></li>
+                            </ul>
+                          </div>
+
+                          <div class="tree-box">
+                            <div class="tree-box-title orange">Onde este item compõe na NF-e</div>
+                            <ul class="tree-ul">
+                              <li><span class="tree-label"><code>vProd</code> (${fmtMoney(i.vProd)}) → <code>ICMSTot/vProd</code></span><span class="tree-val">${fmtMoney(t.vProd)}</span></li>
+                              <li><span class="tree-label"><code>vBC</code> (${fmtMoney(i.vBC)}) → <code>ICMSTot/vBC</code></span><span class="tree-val">${fmtMoney(t.vBC)}</span></li>
+                              <li><span class="tree-label"><code>vICMS</code> (${fmtMoney(i.vICMS)}) → <code>ICMSTot/vICMS</code></span><span class="tree-val">${fmtMoney(t.vICMS)}</span></li>
+                              ${i.temIbsCbs ? `
+                                <li><span class="tree-label"><code>vIBS</code> (${fmtMoney(i.vIBS)}) → <code>IBSCBSTot/vIBS</code></span><span class="tree-val">${fmtMoney(t.vIBS)}</span></li>
+                                <li><span class="tree-label"><code>vCBS</code> (${fmtMoney(i.vCBS)}) → <code>IBSCBSTot/vCBS</code></span><span class="tree-val">${fmtMoney(t.vCBS)}</span></li>
+                              ` : ''}
+                              ${i.vItem != null ? `<li><span class="tree-label"><code>vItem</code> (${fmtMoney(i.vItem)}) → <code>total/vNFTot</code></span><span class="tree-val orange">${fmtMoney(t.vNFTot)}</span></li>` : ''}
+                            </ul>
+                          </div>
+                        </div>
+
+                        <div class="tree-xml-header">
+                          <span>Estrutura no XML (&lt;det nItem="${esc(i.nItem)}"&gt;)</span>
+                          <button type="button" class="btn btn-ghost" style="padding:4px 10px;font-size:12px" data-jump-xml="item-${esc(i.nItem)}">Abrir no Raio-X XML</button>
+                        </div>
+                        <pre class="tree-xml-preview">${buildItemXmlSnippet(i)}</pre>
+                      </td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -1583,7 +1809,7 @@
             </div>
           </section>
 
-          <!-- Painel: Dados da NF-e -->
+          <!-- Painel 4: Dados da NF-e -->
           <section class="tab-panel ${activeMainTab === 'dados' ? 'active' : ''}" data-panel="dados">
             <div class="info-grid">
               <div class="info-item"><label>Chave de Acesso</label><span class="mono">${esc(c.chave || '—')}</span></div>
@@ -1631,6 +1857,30 @@
           document.querySelectorAll('#rulesBody .rule-item').forEach(row => {
             row.style.display = (f === 'all' || row.dataset.status === f) ? 'flex' : 'none';
           });
+        });
+      });
+
+      // Expansão em árvore dos itens
+      document.querySelectorAll('[data-item-toggle]').forEach(row => {
+        row.addEventListener('click', () => {
+          const n = row.dataset.itemToggle;
+          const detailRow = document.querySelector(`[data-item-detail="${n}"]`);
+          const isOpen = detailRow.classList.contains('open');
+          row.classList.toggle('expanded', !isOpen);
+          detailRow.classList.toggle('open', !isOpen);
+        });
+      });
+
+      // Botão "Abrir no Raio-X XML" dentro do item
+      document.querySelectorAll('[data-jump-xml]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          activeMainTab = 'xml';
+          activeXmlTab = btn.dataset.jumpXml;
+          document.querySelectorAll('#mainTabs .main-tab').forEach(b => b.classList.toggle('active', b.dataset.mainTab === 'xml'));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.dataset.panel === 'xml'));
+          document.querySelectorAll('#xmlTabs .xml-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === activeXmlTab));
+          renderXmlCardBody();
         });
       });
 
@@ -1740,7 +1990,6 @@
 
     fileInput.addEventListener('change', (e) => { handleFiles(e.target.files); fileInput.value = ''; });
 
-    // Drag & drop global (funciona mesmo após ocultar o dropzone inicial)
     let dragCounter = 0;
     document.addEventListener('dragenter', (e) => {
       e.preventDefault();
@@ -1763,7 +2012,6 @@
       handleFiles(e.dataTransfer.files);
     });
 
-    // Drawer Histórico
     document.getElementById('btnOpenHistory').addEventListener('click', openHistoryDrawer);
     document.getElementById('btnCloseHistory').addEventListener('click', closeHistoryDrawer);
     document.getElementById('historyBackdrop').addEventListener('click', closeHistoryDrawer);
@@ -1774,7 +2022,6 @@
       }
     });
 
-    // Overlay Inspetor
     const taxOverlay = document.getElementById('taxOverlay');
     document.getElementById('ovClose').addEventListener('click', () => taxOverlay.classList.remove('open'));
     taxOverlay.addEventListener('click', (e) => { if (e.target === taxOverlay) taxOverlay.classList.remove('open'); });
