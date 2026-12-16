@@ -349,8 +349,18 @@
       font-weight: 600;
     }
 
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    .tab-panel.active {
+      display: block;
+      animation: panelFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .xml-body.anim {
+      animation: panelFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
     /* Raio-X XML */
     .xml-toolbar {
@@ -582,9 +592,26 @@
     }
     .item-row.expanded .item-chevron { transform: rotate(90deg); }
 
-    .item-detail-row { display: none; background: #F8FAFC; }
-    .item-detail-row.open { display: table-row; }
-    .item-detail-cell { padding: 18px 24px 20px; border-bottom: 1px solid var(--border); }
+    .item-detail-row { background: #F8FAFC; }
+    .item-detail-row td.item-detail-cell {
+      padding: 0;
+      border-bottom: none;
+    }
+    .item-detail-row.open td.item-detail-cell {
+      border-bottom: 1px solid var(--border);
+    }
+    .item-detail-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+    }
+    .item-detail-row.open .item-detail-collapse {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .item-detail-inner { overflow: hidden; }
+    .item-detail-pad { padding: 18px 24px 20px; }
 
     /* Árvore de Composição e Tributação do Item */
     .item-tree-grid {
@@ -1763,7 +1790,10 @@
                     </tr>
                     <tr class="item-detail-row" data-item-detail="${esc(i.nItem)}">
                       <td colspan="8" class="item-detail-cell">
-                        <div class="item-tree-grid">
+                        <div class="item-detail-collapse">
+                          <div class="item-detail-inner">
+                            <div class="item-detail-pad">
+                              <div class="item-tree-grid">
                           <div class="tree-box">
                             <div class="tree-box-title">Árvore de Valores &amp; Tributação</div>
                             <ul class="tree-ul">
@@ -1801,6 +1831,9 @@
                           <button type="button" class="btn btn-ghost" style="padding:4px 10px;font-size:12px" data-jump-xml="item-${esc(i.nItem)}">Abrir no Raio-X XML</button>
                         </div>
                         <pre class="tree-xml-preview">${buildItemXmlSnippet(i)}</pre>
+                            </div>
+                          </div>
+                        </div>
                       </td>
                     </tr>
                   `).join('')}
@@ -1845,6 +1878,12 @@
           document.querySelectorAll('#xmlTabs .xml-tab').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           renderXmlCardBody();
+          const body = document.getElementById('xmlInteractiveBody');
+          if (body) {
+            body.classList.remove('anim');
+            void body.offsetWidth;
+            body.classList.add('anim');
+          }
         });
       });
 
