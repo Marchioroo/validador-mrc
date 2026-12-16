@@ -15,13 +15,13 @@
       --totvs-blue-hover: #0052A3;
       --totvs-blue-soft: #EBF4FD;
 
-      --bg: #F5F6F8;
+      --bg: #F2F4F7;
       --surface: #FFFFFF;
-      --surface-muted: #F9FAFB;
-      --divider: #E5E7EB;
+      --surface-muted: #F8FAFC;
+      --divider: #E2E8F0;
       --text: #111827;
-      --text-secondary: #4B5563;
-      --muted: #6B7280;
+      --text-secondary: #475569;
+      --muted: #64748B;
 
       --ok: #0D7A50;
       --ok-bg: #ECFDF5;
@@ -30,14 +30,14 @@
       --warn: #B45309;
       --warn-bg: #FFFBEB;
 
-      --xml-bg: #161B26;
+      --xml-bg: #141923;
       --xml-text: #D1D5DB;
       --xml-tag: #7DD3FC;
       --xml-attr: #C4B5FD;
       --xml-val: #FDE68A;
       --xml-comment: #6B7280;
 
-      --radius: 6px;
+      --radius: 8px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -67,16 +67,10 @@
       pointer-events: none;
     }
 
-    /* Faixa superior com as 3 cores da marca */
-    .brand-bar {
-      height: 3px;
-      background: linear-gradient(90deg, var(--linx-purple) 0%, var(--linx-purple) 40%, var(--linx-orange) 40%, var(--linx-orange) 70%, var(--totvs-blue) 70%, var(--totvs-blue) 100%);
-    }
-
-    /* Header limpo e plano */
+    /* Header corporativo plano Linx */
     header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--divider);
+      background: var(--linx-purple);
+      color: #fff;
       position: sticky;
       top: 0;
       z-index: 40;
@@ -84,7 +78,7 @@
     .header-inner {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 12px 24px;
+      padding: 13px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -96,10 +90,10 @@
       gap: 12px;
     }
     .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: var(--radius);
-      background: var(--linx-purple);
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      background: var(--linx-orange);
       color: #fff;
       display: flex;
       align-items: center;
@@ -110,14 +104,14 @@
       flex-shrink: 0;
     }
     .brand h1 {
-      font-size: 15px;
+      font-size: 15.5px;
       font-weight: 600;
-      color: var(--text);
+      color: #fff;
       letter-spacing: -0.01em;
     }
     .brand p {
       font-size: 12px;
-      color: var(--muted);
+      color: rgba(255, 255, 255, 0.78);
     }
 
     .header-actions {
@@ -132,9 +126,9 @@
       align-items: center;
       gap: 6px;
       padding: 8px 14px;
-      border-radius: var(--radius);
+      border-radius: 6px;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
       transition: background 0.15s, color 0.15s, border-color 0.15s;
@@ -145,6 +139,19 @@
       color: #fff;
     }
     .btn-primary:hover { background: var(--totvs-blue-hover); }
+    .btn-orange {
+      background: var(--linx-orange);
+      color: #fff;
+    }
+    .btn-orange:hover { background: #E06B14; }
+    .btn-header-ghost {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .btn-header-ghost:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
     .btn-ghost {
       color: var(--text-secondary);
       border-color: var(--divider);
@@ -161,10 +168,10 @@
     .btn-text:hover { color: var(--fail); }
 
     .count-tag {
-      background: var(--linx-purple-soft);
-      color: var(--linx-purple);
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 1px 6px;
       border-radius: 4px;
     }
@@ -221,9 +228,10 @@
     .tag-blue { background: var(--totvs-blue-soft); color: var(--totvs-blue); }
     .tag-orange { background: var(--linx-orange-soft); color: #C25406; }
 
-    /* Painel Principal do Resultado (Superfície única e limpa) */
+    /* Painel Principal do Resultado */
     .workspace {
       background: var(--surface);
+      border: 1px solid var(--divider);
       border-radius: var(--radius);
       overflow: hidden;
     }
@@ -690,7 +698,6 @@
   </style>
 </head>
 <body>
-  <div class="brand-bar"></div>
   <header>
     <div class="header-inner">
       <div class="brand">
@@ -701,10 +708,10 @@
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn btn-ghost" id="btnOpenHistory">
+        <button type="button" class="btn btn-header-ghost" id="btnOpenHistory">
           Histórico <span class="count-tag" id="histCount">0</span>
         </button>
-        <button type="button" class="btn btn-primary" id="btnPick">Importar XML</button>
+        <button type="button" class="btn btn-orange" id="btnPick">Importar XML</button>
         <input type="file" id="fileInput" accept=".xml,text/xml,application/xml" multiple hidden />
       </div>
     </div>
@@ -801,7 +808,7 @@
 
     let activeHistoryId = null;
     let currentData = null;
-    let activeMainTab = 'auditoria';
+    let activeMainTab = 'xml';
     let activeXmlTab = 'item-1';
     let currentInspections = [];
     let activeInspectIdx = 0;
@@ -1486,12 +1493,12 @@
           </div>
 
           <nav class="main-tabs" id="mainTabs">
+            <button type="button" class="main-tab ${activeMainTab === 'xml' ? 'active' : ''}" data-main-tab="xml">
+              Raio-X XML
+            </button>
             <button type="button" class="main-tab ${activeMainTab === 'auditoria' ? 'active' : ''}" data-main-tab="auditoria">
               Auditoria
               ${data.counts.fail > 0 ? `<span class="tag tag-fail">${data.counts.fail}</span>` : `<span class="tag tag-ok">${data.counts.ok}</span>`}
-            </button>
-            <button type="button" class="main-tab ${activeMainTab === 'xml' ? 'active' : ''}" data-main-tab="xml">
-              Raio-X XML
             </button>
             <button type="button" class="main-tab ${activeMainTab === 'itens' ? 'active' : ''}" data-main-tab="itens">
               Itens (${data.itens.length})
@@ -1500,6 +1507,24 @@
               Dados da NF-e
             </button>
           </nav>
+
+          <!-- Painel: Raio-X XML -->
+          <section class="tab-panel ${activeMainTab === 'xml' ? 'active' : ''}" data-panel="xml">
+            <div class="xml-toolbar">
+              <div class="xml-tabs" id="xmlTabs">
+                ${data.itens.map(i => `
+                  <button type="button" class="xml-tab ${activeXmlTab === `item-${i.nItem}` ? 'active' : ''}" data-tab="item-${esc(i.nItem)}">
+                    Item #${esc(i.nItem)} (${esc(i.cProd)})
+                  </button>
+                `).join('')}
+                <button type="button" class="xml-tab ${activeXmlTab === 'totais' ? 'active' : ''}" data-tab="totais">
+                  &lt;total&gt; e &lt;pag&gt;
+                </button>
+              </div>
+              <span class="xml-hint">Clique nos campos sublinhados para ver a memória de cálculo</span>
+            </div>
+            <div class="xml-body" id="xmlInteractiveBody"></div>
+          </section>
 
           <!-- Painel: Auditoria -->
           <section class="tab-panel ${activeMainTab === 'auditoria' ? 'active' : ''}" data-panel="auditoria">
@@ -1528,24 +1553,6 @@
                 </div>
               `).join('')}
             </div>
-          </section>
-
-          <!-- Painel: Raio-X XML -->
-          <section class="tab-panel ${activeMainTab === 'xml' ? 'active' : ''}" data-panel="xml">
-            <div class="xml-toolbar">
-              <div class="xml-tabs" id="xmlTabs">
-                ${data.itens.map(i => `
-                  <button type="button" class="xml-tab ${activeXmlTab === `item-${i.nItem}` ? 'active' : ''}" data-tab="item-${esc(i.nItem)}">
-                    Item #${esc(i.nItem)} (${esc(i.cProd)})
-                  </button>
-                `).join('')}
-                <button type="button" class="xml-tab ${activeXmlTab === 'totais' ? 'active' : ''}" data-tab="totais">
-                  &lt;total&gt; e &lt;pag&gt;
-                </button>
-              </div>
-              <span class="xml-hint">Clique nos campos sublinhados para ver a memória de cálculo</span>
-            </div>
-            <div class="xml-body" id="xmlInteractiveBody"></div>
           </section>
 
           <!-- Painel: Itens -->
