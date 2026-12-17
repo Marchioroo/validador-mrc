@@ -851,6 +851,54 @@
       display: flex; align-items: center; justify-content: space-between;
     }
     .ov-nav { display: flex; gap: 8px; }
+
+    /* Modal Colar XML */
+    .paste-modal { max-width: 680px; }
+    .paste-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .paste-select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 12.5px;
+      color: var(--text);
+      background: var(--surface);
+      font-weight: 500;
+    }
+    .paste-textarea {
+      width: 100%;
+      min-height: 240px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      background: var(--surface-muted);
+      color: var(--text);
+      resize: vertical;
+    }
+    .paste-textarea:focus {
+      outline: none;
+      border-color: var(--totvs-blue);
+      background: var(--surface);
+    }
+    .paste-error {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--fail-bg);
+      border: 1px solid #FECACA;
+      color: var(--fail);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .paste-error.show { display: block; }
   </style>
 </head>
 <body>
@@ -867,6 +915,7 @@
         <button type="button" class="btn btn-ghost" id="btnOpenHistory">
           Histórico <span class="count-tag" id="histCount">0</span>
         </button>
+        <button type="button" class="btn btn-primary" id="btnOpenPaste">Colar XML</button>
         <button type="button" class="btn btn-orange" id="btnPick">Importar XML</button>
         <input type="file" id="fileInput" accept=".xml,text/xml,application/xml" multiple hidden />
       </div>
@@ -876,9 +925,12 @@
   <main class="container">
     <div id="resultContainer">
       <div class="empty-dropzone" id="dropzone">
-        <h2>Arraste ou selecione um XML de NF-e</h2>
-        <p>Identificação automática de regras Pré-Virada (2026) e Pós-Virada (2027) por &lt;dhEmi&gt;. Processamento local.</p>
-        <button type="button" class="btn btn-primary" id="btnPickEmpty">Selecionar XML(s)</button>
+        <h2>Arraste, selecione ou cole um XML de NF-e</h2>
+        <p>Aceita XML completo (com cabeçalho) ou parcial (sem cabeçalho, ex: &lt;det&gt;, &lt;total&gt;, &lt;pag&gt;). Processamento local.</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" id="btnPickEmpty">Selecionar XML(s)</button>
+          <button type="button" class="btn btn-orange" id="btnOpenPasteEmpty">Colar XML</button>
+        </div>
       </div>
     </div>
   </main>
@@ -937,6 +989,38 @@
         <div class="ov-nav">
           <button type="button" class="btn btn-ghost" id="ovPrev">Anterior</button>
           <button type="button" class="btn btn-primary" id="ovNext">Próximo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Colar XML -->
+  <div class="overlay-backdrop" id="pasteOverlay">
+    <div class="overlay-modal paste-modal" role="dialog" aria-modal="true">
+      <div class="overlay-header">
+        <div>
+          <span class="overlay-tag-chip">&lt;infNFe&gt; / &lt;det&gt; / &lt;total&gt;</span>
+          <h3>Colar XML da NF-e</h3>
+        </div>
+        <button type="button" class="drawer-close" id="pasteClose" aria-label="Fechar">×</button>
+      </div>
+      <div class="overlay-body">
+        <div class="paste-controls">
+          <span style="font-size:12.5px;color:var(--text-secondary)">Aceita XML completo (com cabeçalho) ou trechos sem cabeçalho.</span>
+          <select class="paste-select" id="pasteRegime" title="Regime tributário">
+            <option value="auto">Regime: Detecção automática</option>
+            <option value="2027">Forçar Pós-Virada (2027)</option>
+            <option value="2026">Forçar Pré-Virada (2026)</option>
+          </select>
+        </div>
+        <textarea class="paste-textarea" id="pasteXmlInput" placeholder="Cole aqui o XML completo ou parcial (ex: &lt;det nItem=&quot;1&quot;&gt;...&lt;/det&gt;&lt;total&gt;...&lt;/total&gt;)..."></textarea>
+        <div class="paste-error" id="pasteError"></div>
+      </div>
+      <div class="overlay-footer">
+        <button type="button" class="btn btn-text" id="pasteClear">Limpar</button>
+        <div class="ov-nav">
+          <button type="button" class="btn btn-ghost" id="pasteCancel">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="pasteSubmit">Validar XML</button>
         </div>
       </div>
     </div>
@@ -1021,9 +1105,20 @@
       localStorage.setItem(GAME_KEY, JSON.stringify(g));
     }
 
-    function parseAndValidateXml(xmlText, fileName) {
-      const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
-      if (doc.querySelector('parsererror')) throw new Error('XML inválido ou corrompido.');
+    function parseAndValidateXml(xmlText, fileName, regimeOverride = 'auto') {
+      const cleaned = String(xmlText || '').replace(/^\uFEFF/, '').trim();
+      if (!cleaned) throw new Error('Cole ou selecione um XML válido.');
+
+      let doc = new DOMParser().parseFromString(cleaned, 'application/xml');
+      if (doc.querySelector('parsererror')) {
+        const bodyWithoutDecl = cleaned.replace(/<\?xml[\s\S]*?\?>/i, '').trim();
+        const wrapped = `<nfeFragment>${bodyWithoutDecl}</nfeFragment>`;
+        const docFrag = new DOMParser().parseFromString(wrapped, 'application/xml');
+        if (docFrag.querySelector('parsererror')) {
+          throw new Error('XML inválido ou corrompido. Verifique se as tags estão fechadas corretamente.');
+        }
+        doc = docFrag;
+      }
 
       const root = doc.documentElement;
       let infNFe = null, infProt = null;
@@ -1032,40 +1127,39 @@
       else if (root.localName === 'nfeProc') {
         infNFe = childByLocal(childByLocal(root, 'NFe'), 'infNFe');
         infProt = childByLocal(childByLocal(root, 'protNFe'), 'infProt');
+      } else if (root.localName === 'enviNFe') {
+        infNFe = childByLocal(childByLocal(root, 'NFe'), 'infNFe');
+      } else if (root.localName === 'nfeFragment') {
+        const nfeChild = childByLocal(root, 'NFe');
+        const infChild = childByLocal(root, 'infNFe');
+        if (infChild) infNFe = infChild;
+        else if (nfeChild) infNFe = childByLocal(nfeChild, 'infNFe');
+        const protChild = childByLocal(root, 'protNFe');
+        if (protChild) infProt = childByLocal(protChild, 'infProt');
       }
-      if (!infNFe) throw new Error('Tag <infNFe> não encontrada no XML.');
 
-      const ide = childByLocal(infNFe, 'ide');
-      const emit = childByLocal(infNFe, 'emit');
-      const dest = childByLocal(infNFe, 'dest');
-      const total = childByLocal(infNFe, 'total');
+      const container = infNFe || root;
+      const ide = childByLocal(container, 'ide');
+      const emit = childByLocal(container, 'emit');
+      const dest = childByLocal(container, 'dest');
+      const total = root.localName === 'total' ? root : childByLocal(container, 'total');
       const icmsTot = childByLocal(total, 'ICMSTot');
       const ibscbsTot = childByLocal(total, 'IBSCBSTot');
-      const pag = childByLocal(infNFe, 'pag');
-      const cobr = childByLocal(infNFe, 'cobr');
-      const dets = childrenByLocal(infNFe, 'det');
+      const pag = root.localName === 'pag' ? root : childByLocal(container, 'pag');
+      const cobr = root.localName === 'cobr' ? root : childByLocal(container, 'cobr');
+      const dets = root.localName === 'det' ? [root] : childrenByLocal(container, 'det');
+
+      if (!infNFe && dets.length === 0 && !total && !pag) {
+        throw new Error('Nenhuma tag fiscal (<infNFe>, <det>, <total> ou <pag>) encontrada no XML.');
+      }
+
+      const hasHeader = Boolean(ide || emit);
+      const hasTotal = Boolean(icmsTot || ibscbsTot || (total && (numAt(total, 'vNFTot') != null || numAt(total, 'vProdLiqTot') != null)));
 
       const dhEmi = textAt(ide, 'dhEmi') || '';
       const dhSaiEnt = textAt(ide, 'dhSaiEnt') || '';
-      const reformaAtiva = dhEmi.slice(0, 10) >= '2027-01-01';
       const crt = textAt(emit, 'CRT') || '';
       const finNFe = textAt(ide, 'finNFe') || '';
-
-      const cabecalho = {
-        fileName,
-        chave: (infNFe.getAttribute('Id') || '').replace(/^NFe/, ''),
-        nNF: textAt(ide, 'nNF') || '?',
-        serie: textAt(ide, 'serie') || '?',
-        mod: textAt(ide, 'mod') || '55',
-        natOp: textAt(ide, 'natOp') || '—',
-        dhEmi, dhSaiEnt, reformaAtiva, crt, finNFe,
-        emitNome: textAt(emit, 'xNome') || '—',
-        emitCnpj: textAt(emit, 'CNPJ') || '—',
-        destNome: textAt(dest, 'xNome') || '—',
-        destDoc: textAt(dest, 'CNPJ') || textAt(dest, 'CPF') || '—',
-        cStat: infProt ? textAt(infProt, 'cStat') : null,
-        xMotivo: infProt ? textAt(infProt, 'xMotivo') : null,
-      };
 
       const itens = dets.map((det) => {
         const prod = childByLocal(det, 'prod');
@@ -1120,6 +1214,32 @@
         };
       });
 
+      const reformaAtiva = regimeOverride === '2027'
+        ? true
+        : (regimeOverride === '2026'
+          ? false
+          : (dhEmi
+            ? dhEmi.slice(0, 10) >= '2027-01-01'
+            : (itens.some(i => i.temIbsCbs || i.vItem != null || i.vProdLiq != null) || Boolean(ibscbsTot) || numAt(total, 'vNFTot') != null || numAt(total, 'vProdLiqTot') != null)));
+
+      const cabecalho = {
+        fileName,
+        hasHeader,
+        hasTotal,
+        chave: infNFe ? (infNFe.getAttribute('Id') || '').replace(/^NFe/, '') : '',
+        nNF: textAt(ide, 'nNF') || '?',
+        serie: textAt(ide, 'serie') || '?',
+        mod: textAt(ide, 'mod') || '55',
+        natOp: textAt(ide, 'natOp') || '—',
+        dhEmi, dhSaiEnt, reformaAtiva, crt, finNFe,
+        emitNome: textAt(emit, 'xNome') || (hasHeader ? '—' : 'XML sem cabeçalho'),
+        emitCnpj: textAt(emit, 'CNPJ') || '—',
+        destNome: textAt(dest, 'xNome') || '—',
+        destDoc: textAt(dest, 'CNPJ') || textAt(dest, 'CPF') || '—',
+        cStat: infProt ? textAt(infProt, 'cStat') : null,
+        xMotivo: infProt ? textAt(infProt, 'xMotivo') : null,
+      };
+
       const detPags = childrenByLocal(pag, 'detPag');
       const sumVPag = detPags.reduce((a, p) => a + (numAt(p, 'vPag') ?? 0), 0);
       const vTroco = numAt(pag, 'vTroco') ?? 0;
@@ -1171,61 +1291,121 @@
       const sumVCBS = itens.reduce((a, i) => a + i.vCBS, 0);
       const sumVBCIBSCBS = itens.reduce((a, i) => a + i.vBCIBSCBS, 0);
 
-      const vNfEsperado = totais.vProd - totais.vDesc + totais.vFrete + totais.vSeg + totais.vOutro + totais.vST + totais.vFCPST + totais.vIPI + totais.vIPIDevol - sumDesonDeduz;
-      if (eq(totais.vNF, vNfEsperado)) {
-        addRule('ok', 'R-TOT-02', 'vNF preservado sem IBS/CBS', `ICMSTot.vNF (${fmtMoney(totais.vNF)}) bate com a fórmula clássica sem somar IBS/CBS.`);
-      } else {
-        addRule('fail', 'R-TOT-02', 'vNF diverge da fórmula clássica', 'ICMSTot.vNF não pode incluir IBS/CBS nem divergir da soma clássica.', fmtMoney(vNfEsperado), fmtMoney(totais.vNF), 'Rejeição SEFAZ 610');
-      }
+      // Regras de item (funcionam com ou sem cabeçalho/<total>)
+      if (itens.length > 0) {
+        const divVProd = itens.filter(i => i.qCom > 0 && i.vUnCom > 0 && !eq(i.qCom * i.vUnCom, i.vProd));
+        if (divVProd.length > 0) {
+          const ex = divVProd[0];
+          addRule('fail', 'R-ITEM-01', 'vProd diverge de qCom × vUnCom', `Itens com divergência: ${divVProd.map(i => '#' + i.nItem).join(', ')}.`, fmtMoney(ex.qCom * ex.vUnCom), fmtMoney(ex.vProd));
+        } else {
+          addRule('ok', 'R-ITEM-01', 'Cálculo de vProd nos itens consistente', `qCom × vUnCom confere em ${itens.length} item(ns).`);
+        }
 
-      const icmsChecks = [['vProd', sumVProd, totais.vProd], ['vBC', sumVBC, totais.vBC], ['vICMS', sumVICMS, totais.vICMS], ['vICMSDeson', sumVICMSDeson, totais.vICMSDeson]];
-      let icmsTotOk = true;
-      for (const [campo, esp, enc] of icmsChecks) {
-        if (!eq(esp, enc)) {
-          icmsTotOk = false;
-          addRule('fail', 'R-TOT-05', `ICMSTot.${campo} diverge da soma dos itens`, `Soma dos itens para ${campo} não bate com o total.`, fmtMoney(esp), fmtMoney(enc), 'Rejeição SEFAZ 534/610');
+        const itensComLiq = itens.filter(i => i.vProdLiq != null && i.vUnComLiq != null);
+        if (itensComLiq.length > 0) {
+          const divLiq = itensComLiq.filter(i => !eq(i.vUnComLiq * i.qCom, i.vProdLiq));
+          if (divLiq.length > 0) {
+            const ex = divLiq[0];
+            addRule('fail', 'R-ITEM-02', 'vProdLiq diverge de vUnComLiq × qCom', `Itens com divergência: ${divLiq.map(i => '#' + i.nItem).join(', ')}.`, fmtMoney(ex.vUnComLiq * ex.qCom), fmtMoney(ex.vProdLiq));
+          } else {
+            addRule('ok', 'R-ITEM-02', 'Cálculo de vProdLiq nos itens consistente', `vUnComLiq × qCom confere em ${itensComLiq.length} item(ns).`);
+          }
+        }
+
+        const itensComIbs = itens.filter(i => i.temIbsCbs);
+        if (itensComIbs.length > 0) {
+          const divIbs = itensComIbs.filter(i => !eq(i.vIBSUF + i.vIBSMun, i.vIBS));
+          if (divIbs.length > 0) {
+            const ex = divIbs[0];
+            addRule('fail', 'R-ITEM-03', 'vIBS diverge de vIBSUF + vIBSMun', `Itens com divergência: ${divIbs.map(i => '#' + i.nItem).join(', ')}.`, fmtMoney(ex.vIBSUF + ex.vIBSMun), fmtMoney(ex.vIBS));
+          } else {
+            addRule('ok', 'R-ITEM-03', 'Soma de IBS (UF + Mun) consistente nos itens', `vIBSUF + vIBSMun == vIBS em ${itensComIbs.length} item(ns).`);
+          }
+        }
+
+        const itensComVItem = itens.filter(i => i.vItem != null);
+        if (itensComVItem.length > 0) {
+          const divVItem = itensComVItem.filter(i => {
+            const desonDed = i.indDeduzDeson === 1 ? i.vICMSDeson : 0;
+            const esp = i.vProd - i.vDesc + i.vFrete + i.vSeg + i.vOutro + i.vIPI + i.vIPIDevol + i.vICMSST + i.vFCPST - desonDed + i.vIBS + i.vCBS;
+            return !eq(esp, i.vItem);
+          });
+          if (divVItem.length > 0) {
+            const ex = divVItem[0];
+            const desonDed = ex.indDeduzDeson === 1 ? ex.vICMSDeson : 0;
+            const esp = ex.vProd - ex.vDesc + ex.vFrete + ex.vSeg + ex.vOutro + ex.vIPI + ex.vIPIDevol + ex.vICMSST + ex.vFCPST - desonDed + ex.vIBS + ex.vCBS;
+            addRule('fail', 'R-ITEM-04', 'vItem diverge da composição do item', `Itens com divergência: ${divVItem.map(i => '#' + i.nItem).join(', ')}.`, fmtMoney(esp), fmtMoney(ex.vItem));
+          } else {
+            addRule('ok', 'R-ITEM-04', 'Composição de vItem consistente nos itens', `vItem confere com produto + tributos em ${itensComVItem.length} item(ns).`);
+          }
         }
       }
-      if (icmsTotOk) addRule('ok', 'R-TOT-05', 'Totais de ICMS consistentes com os itens', 'vProd, vBC, vICMS e vICMSDeson no ICMSTot batem com a soma dos itens.');
+
+      if (hasTotal && icmsTot) {
+        const vNfEsperado = totais.vProd - totais.vDesc + totais.vFrete + totais.vSeg + totais.vOutro + totais.vST + totais.vFCPST + totais.vIPI + totais.vIPIDevol - sumDesonDeduz;
+        if (eq(totais.vNF, vNfEsperado)) {
+          addRule('ok', 'R-TOT-02', 'vNF preservado sem IBS/CBS', `ICMSTot.vNF (${fmtMoney(totais.vNF)}) bate com a fórmula clássica sem somar IBS/CBS.`);
+        } else {
+          addRule('fail', 'R-TOT-02', 'vNF diverge da fórmula clássica', 'ICMSTot.vNF não pode incluir IBS/CBS nem divergir da soma clássica.', fmtMoney(vNfEsperado), fmtMoney(totais.vNF), 'Rejeição SEFAZ 610');
+        }
+
+        if (itens.length > 0) {
+          const icmsChecks = [['vProd', sumVProd, totais.vProd], ['vBC', sumVBC, totais.vBC], ['vICMS', sumVICMS, totais.vICMS], ['vICMSDeson', sumVICMSDeson, totais.vICMSDeson]];
+          let icmsTotOk = true;
+          for (const [campo, esp, enc] of icmsChecks) {
+            if (!eq(esp, enc)) {
+              icmsTotOk = false;
+              addRule('fail', 'R-TOT-05', `ICMSTot.${campo} diverge da soma dos itens`, `Soma dos itens para ${campo} não bate com o total.`, fmtMoney(esp), fmtMoney(enc), 'Rejeição SEFAZ 534/610');
+            }
+          }
+          if (icmsTotOk) addRule('ok', 'R-TOT-05', 'Totais de ICMS consistentes com os itens', 'vProd, vBC, vICMS e vICMSDeson no ICMSTot batem com a soma dos itens.');
+        }
+      } else if (!hasHeader) {
+        addRule('warn', 'R-PARCIAL', 'XML sem bloco <total>', 'Foram validadas apenas as regras individuais dos itens presentes no trecho colado.');
+      }
 
       if (reformaAtiva) {
-        const faltandoVItem = itens.filter(i => i.vItem == null);
-        if (faltandoVItem.length > 0) {
-          addRule('fail', 'R-TOT-01', 'Tag <vItem> ausente em item pós-virada', `Itens sem <vItem>: ${faltandoVItem.map(i => '#' + i.nItem).join(', ')}.`, 'Preenchido', 'Ausente', 'Inconsistência Reforma 2027');
-        } else if (totais.vNFTot == null) {
-          addRule('fail', 'R-TOT-01', 'Tag <vNFTot> ausente pós-virada', 'Notas com dhEmi >= 01/01/2027 devem informar <vNFTot>.', fmtMoney(sumVItem), 'Ausente', 'Inconsistência Reforma 2027');
-        } else if (eq(totais.vNFTot, sumVItem)) {
-          addRule('ok', 'R-TOT-01', 'vNFTot igual à soma dos vItem', `vNFTot (${fmtMoney(totais.vNFTot)}) == soma de <vItem> dos ${itens.length} item(ns).`);
-        } else {
-          addRule('fail', 'R-TOT-01', 'vNFTot diverge da soma dos vItem', 'Total da nota com tributos não bate com a soma dos itens.', fmtMoney(sumVItem), fmtMoney(totais.vNFTot), 'Inconsistência Reforma 2027');
-        }
-
-        const temLiqItem = itens.every(i => i.vProdLiq != null);
-        if (totais.vProdLiqTot != null && temLiqItem) {
-          if (eq(totais.vProdLiqTot, sumVProdLiq)) {
-            addRule('ok', 'R-TOT-04', 'Valores líquidos consistentes (vProdLiqTot)', `vProdLiqTot (${fmtMoney(totais.vProdLiqTot)}) == soma de <vProdLiq>.`);
-          } else {
-            addRule('fail', 'R-TOT-04', 'vProdLiqTot diverge da soma de vProdLiq', 'Soma líquida dos itens não fecha com o cabeçalho.', fmtMoney(sumVProdLiq), fmtMoney(totais.vProdLiqTot));
+        if (itens.length > 0) {
+          const faltandoVItem = itens.filter(i => i.vItem == null);
+          if (faltandoVItem.length > 0) {
+            addRule('fail', 'R-TOT-01', 'Tag <vItem> ausente em item pós-virada', `Itens sem <vItem>: ${faltandoVItem.map(i => '#' + i.nItem).join(', ')}.`, 'Preenchido', 'Ausente', 'Inconsistência Reforma 2027');
+          } else if (hasTotal) {
+            if (totais.vNFTot == null) {
+              addRule('fail', 'R-TOT-01', 'Tag <vNFTot> ausente pós-virada', 'Notas com dhEmi >= 01/01/2027 devem informar <vNFTot>.', fmtMoney(sumVItem), 'Ausente', 'Inconsistência Reforma 2027');
+            } else if (eq(totais.vNFTot, sumVItem)) {
+              addRule('ok', 'R-TOT-01', 'vNFTot igual à soma dos vItem', `vNFTot (${fmtMoney(totais.vNFTot)}) == soma de <vItem> dos ${itens.length} item(ns).`);
+            } else {
+              addRule('fail', 'R-TOT-01', 'vNFTot diverge da soma dos vItem', 'Total da nota com tributos não bate com a soma dos itens.', fmtMoney(sumVItem), fmtMoney(totais.vNFTot), 'Inconsistência Reforma 2027');
+            }
           }
-        } else {
-          addRule('warn', 'R-TOT-04', 'Tags de valor líquido ausentes', 'vProdLiq / vProdLiqTot não constam no XML (conferir Fiscal Flow >= 2.21.1.0).');
-        }
 
-        if (crt === '3') {
-          const semIbs = itens.filter(i => !i.temIbsCbs);
-          if (semIbs.length > 0) addRule('fail', 'R-CRT-01', 'IBS/CBS ausente em loja Regime Normal (CRT 3)', `Itens sem <IBSCBS>: ${semIbs.map(i => '#' + i.nItem).join(', ')}.`, 'Obrigatório', 'Ausente', 'Regra de regime');
-          else addRule('ok', 'R-CRT-01', 'IBS/CBS presente em todos os itens (CRT 3)', 'Todos os itens possuem <IBSCBS> com CST e cClassTrib.');
-        }
+          const temLiqItem = itens.every(i => i.vProdLiq != null);
+          if (hasTotal && totais.vProdLiqTot != null && temLiqItem) {
+            if (eq(totais.vProdLiqTot, sumVProdLiq)) {
+              addRule('ok', 'R-TOT-04', 'Valores líquidos consistentes (vProdLiqTot)', `vProdLiqTot (${fmtMoney(totais.vProdLiqTot)}) == soma de <vProdLiq>.`);
+            } else {
+              addRule('fail', 'R-TOT-04', 'vProdLiqTot diverge da soma de vProdLiq', 'Soma líquida dos itens não fecha com o cabeçalho.', fmtMoney(sumVProdLiq), fmtMoney(totais.vProdLiqTot));
+            }
+          } else if (!temLiqItem) {
+            addRule('warn', 'R-TOT-04', 'Tags de valor líquido ausentes', 'vProdLiq / vProdLiqTot não constam no XML (conferir Fiscal Flow >= 2.21.1.0).');
+          }
 
-        if (totais.temIbsCbsTot) {
-          if (eq(totais.vBCIBSCBS, sumVBCIBSCBS) && eq(totais.vIBS, sumVIBS) && eq(totais.vCBS, sumVCBS)) {
-            addRule('ok', 'R-IBS-01', 'IBSCBSTot consistente com os itens', `BC ${fmtMoney(totais.vBCIBSCBS)} | IBS ${fmtMoney(totais.vIBS)} | CBS ${fmtMoney(totais.vCBS)}.`);
-          } else {
-            addRule('fail', 'R-IBS-01', 'IBSCBSTot diverge da soma dos itens', 'Totais de IBS/CBS não batem com o somatório dos itens.', `BC ${fmtMoney(sumVBCIBSCBS)} / IBS ${fmtMoney(sumVIBS)} / CBS ${fmtMoney(sumVCBS)}`, `BC ${fmtMoney(totais.vBCIBSCBS)} / IBS ${fmtMoney(totais.vIBS)} / CBS ${fmtMoney(totais.vCBS)}`);
+          if (crt === '3') {
+            const semIbs = itens.filter(i => !i.temIbsCbs);
+            if (semIbs.length > 0) addRule('fail', 'R-CRT-01', 'IBS/CBS ausente em loja Regime Normal (CRT 3)', `Itens sem <IBSCBS>: ${semIbs.map(i => '#' + i.nItem).join(', ')}.`, 'Obrigatório', 'Ausente', 'Regra de regime');
+            else addRule('ok', 'R-CRT-01', 'IBS/CBS presente em todos os itens (CRT 3)', 'Todos os itens possuem <IBSCBS> com CST e cClassTrib.');
+          }
+
+          if (totais.temIbsCbsTot) {
+            if (eq(totais.vBCIBSCBS, sumVBCIBSCBS) && eq(totais.vIBS, sumVIBS) && eq(totais.vCBS, sumVCBS)) {
+              addRule('ok', 'R-IBS-01', 'IBSCBSTot consistente com os itens', `BC ${fmtMoney(totais.vBCIBSCBS)} | IBS ${fmtMoney(totais.vIBS)} | CBS ${fmtMoney(totais.vCBS)}.`);
+            } else {
+              addRule('fail', 'R-IBS-01', 'IBSCBSTot diverge da soma dos itens', 'Totais de IBS/CBS não batem com o somatório dos itens.', `BC ${fmtMoney(sumVBCIBSCBS)} / IBS ${fmtMoney(sumVIBS)} / CBS ${fmtMoney(sumVCBS)}`, `BC ${fmtMoney(totais.vBCIBSCBS)} / IBS ${fmtMoney(totais.vIBS)} / CBS ${fmtMoney(totais.vCBS)}`);
+            }
           }
         }
 
-        if (!totais.isSemPagamento && totais.vNFTot != null) {
+        if (pag && !totais.isSemPagamento && totais.vNFTot != null) {
           if (eq(totais.netPag, totais.vNFTot)) addRule('ok', 'R-PAG-01', 'Pagamento (vPag) igual ao vNFTot', `Pagamento líquido (${fmtMoney(totais.netPag)}) == vNFTot (${fmtMoney(totais.vNFTot)}).`);
           else addRule('fail', 'R-PAG-01', 'Pagamento (vPag) diverge do vNFTot', 'Em notas pós-virada, vPag deve usar vNFTot.', fmtMoney(totais.vNFTot), fmtMoney(totais.netPag), 'Quebra financeira');
 
@@ -1245,7 +1425,7 @@
           addRule('ok', 'R-PRE-01', 'Sem vazamento de tags de 2027 (Pré-Virada)', 'XML pré-virada limpo: sem <vItem>, <vNFTot> nem campos líquidos.');
         }
 
-        if (!totais.isSemPagamento) {
+        if (pag && hasTotal && !totais.isSemPagamento) {
           if (eq(totais.netPag, totais.vNF)) addRule('ok', 'R-PAG-01', 'Pagamento (vPag) igual ao vNF (Pré-Virada)', `Pagamento (${fmtMoney(totais.netPag)}) == vNF (${fmtMoney(totais.vNF)}).`);
           else addRule('fail', 'R-PAG-01', 'Pagamento (vPag) diverge do vNF (Pré-Virada)', 'Antes da virada, vPag deve ser igual a vNF.', fmtMoney(totais.vNF), fmtMoney(totais.netPag), 'Quebra financeira');
         }
@@ -1657,11 +1837,12 @@
           <div class="note-header">
             <div>
               <div class="note-title-row">
-                <h2>NF-e ${esc(c.nNF)} <span style="color:var(--muted);font-weight:400">/ Série ${esc(c.serie)}</span></h2>
+                <h2>${c.hasHeader ? `NF-e ${esc(c.nNF)} <span style="color:var(--muted);font-weight:400">/ Série ${esc(c.serie)}</span>` : `XML Parcial <span style="color:var(--muted);font-weight:400">(${data.itens.length} item(ns))</span>`}</h2>
                 <span class="tag ${vTag}">${esc(data.verdict)}</span>
                 <span class="tag ${c.reformaAtiva ? 'tag-blue' : 'tag-orange'}">
                   ${c.reformaAtiva ? 'Pós-Virada 2027' : 'Pré-Virada 2026'}
                 </span>
+                ${!c.hasHeader ? `<span class="tag tag-orange">Sem Cabeçalho</span>` : ''}
                 ${c.cStat ? `<span class="tag ${c.cStat === '100' ? 'tag-ok' : 'tag-orange'}">SEFAZ ${esc(c.cStat)}</span>` : ''}
               </div>
               <div class="note-sub-row">
@@ -2071,9 +2252,52 @@
       if (activeInspectIdx < currentInspections.length - 1) { activeInspectIdx++; renderInspectorModal(); }
     });
 
+    // Modal Colar XML
+    const pasteOverlay = document.getElementById('pasteOverlay');
+    const pasteXmlInput = document.getElementById('pasteXmlInput');
+    const pasteError = document.getElementById('pasteError');
+    const pasteRegime = document.getElementById('pasteRegime');
+
+    function openPasteModal() {
+      pasteError.classList.remove('show');
+      pasteError.textContent = '';
+      pasteOverlay.classList.add('open');
+      setTimeout(() => pasteXmlInput.focus(), 60);
+    }
+    function closePasteModal() {
+      pasteOverlay.classList.remove('open');
+    }
+
+    document.getElementById('btnOpenPaste').addEventListener('click', openPasteModal);
+    const btnOpenPasteEmpty = document.getElementById('btnOpenPasteEmpty');
+    if (btnOpenPasteEmpty) {
+      btnOpenPasteEmpty.addEventListener('click', (e) => { e.stopPropagation(); openPasteModal(); });
+    }
+    document.getElementById('pasteClose').addEventListener('click', closePasteModal);
+    document.getElementById('pasteCancel').addEventListener('click', closePasteModal);
+    pasteOverlay.addEventListener('click', (e) => { if (e.target === pasteOverlay) closePasteModal(); });
+    document.getElementById('pasteClear').addEventListener('click', () => {
+      pasteXmlInput.value = '';
+      pasteError.classList.remove('show');
+      pasteXmlInput.focus();
+    });
+    document.getElementById('pasteSubmit').addEventListener('click', () => {
+      try {
+        const raw = pasteXmlInput.value;
+        const parsed = parseAndValidateXml(raw, 'XML Colado', pasteRegime.value);
+        addToHistory(parsed);
+        renderResult(parsed);
+        closePasteModal();
+      } catch (err) {
+        pasteError.textContent = err.message;
+        pasteError.classList.add('show');
+      }
+    });
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         taxOverlay.classList.remove('open');
+        closePasteModal();
         closeHistoryDrawer();
       } else if (taxOverlay.classList.contains('open')) {
         if (e.key === 'ArrowLeft' && activeInspectIdx > 0) { activeInspectIdx--; renderInspectorModal(); }
