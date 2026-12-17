@@ -1154,6 +1154,12 @@
         const ipiWrap = childByLocal(imp, 'IPI');
         const ipiTrib = ipiWrap ? (childByLocal(ipiWrap, 'IPITrib') || childByLocal(ipiWrap, 'IPINT')) : null;
         const ipiDevol = childByLocal(imp, 'impostoDevol');
+        const pisWrap = childByLocal(imp, 'PIS');
+        const pisEl = pisWrap ? pisWrap.children[0] : null;
+        const pisSt = childByLocal(imp, 'PISST');
+        const cofinsWrap = childByLocal(imp, 'COFINS');
+        const cofinsEl = cofinsWrap ? cofinsWrap.children[0] : null;
+        const cofinsSt = childByLocal(imp, 'COFINSST');
         const ibscbs = childByLocal(imp, 'IBSCBS');
         const gIbsCbs = childByLocal(ibscbs, 'gIBSCBS');
 
@@ -1185,6 +1191,18 @@
           indDeduzDeson: icmsEl ? (numAt(icmsEl, 'indDeduzDeson') ?? 0) : 0,
           vIPI: ipiTrib ? (numAt(ipiTrib, 'vIPI') ?? 0) : 0,
           vIPIDevol: ipiDevol ? (numAt(ipiDevol, 'IPI', 'vIPIDevol') ?? 0) : 0,
+          temPis: Boolean(pisEl || pisSt),
+          pisTag: pisEl ? pisEl.localName : (pisSt ? 'PISST' : null),
+          pisCst: pisEl ? textAt(pisEl, 'CST') : null,
+          vBCPis: pisEl ? (numAt(pisEl, 'vBC') ?? 0) : 0,
+          pPis: pisEl ? numAt(pisEl, 'pPIS') : null,
+          vPis: (pisEl ? (numAt(pisEl, 'vPIS') ?? 0) : 0) + (pisSt ? (numAt(pisSt, 'vPIS') ?? 0) : 0),
+          temCofins: Boolean(cofinsEl || cofinsSt),
+          cofinsTag: cofinsEl ? cofinsEl.localName : (cofinsSt ? 'COFINSST' : null),
+          cofinsCst: cofinsEl ? textAt(cofinsEl, 'CST') : null,
+          vBCCofins: cofinsEl ? (numAt(cofinsEl, 'vBC') ?? 0) : 0,
+          pCofins: cofinsEl ? numAt(cofinsEl, 'pCOFINS') : null,
+          vCofins: (cofinsEl ? (numAt(cofinsEl, 'vCOFINS') ?? 0) : 0) + (cofinsSt ? (numAt(cofinsSt, 'vCOFINS') ?? 0) : 0),
           temIbsCbs: Boolean(ibscbs),
           cstIbsCbs: ibscbs ? textAt(ibscbs, 'CST') : null,
           cClassTrib: ibscbs ? textAt(ibscbs, 'cClassTrib') : null,
@@ -1248,6 +1266,10 @@
         vFCPST: numAt(icmsTot, 'vFCPST') ?? 0,
         vIPI: numAt(icmsTot, 'vIPI') ?? 0,
         vIPIDevol: numAt(icmsTot, 'vIPIDevol') ?? 0,
+        vPIS: numAt(icmsTot, 'vPIS') ?? 0,
+        vPISRaw: textAt(icmsTot, 'vPIS'),
+        vCOFINS: numAt(icmsTot, 'vCOFINS') ?? 0,
+        vCOFINSRaw: textAt(icmsTot, 'vCOFINS'),
         vNF: numAt(icmsTot, 'vNF') ?? 0,
         vNFTot: numAt(total, 'vNFTot'),
         vProdLiqTot: numAt(total, 'vProdLiqTot'),
@@ -1390,6 +1412,30 @@
           }
         }
 
+        // Regra PIS/COFINS 2027 (FimEnvioPISCOFINS)
+        const itensComPisCofins = itens.filter(i => i.temPis || i.temCofins || i.vPis > 0 || i.vCofins > 0);
+        const totPisCofinsMaiorZero = hasTotal && icmsTot && (totais.vPIS > 0 || totais.vCOFINS > 0);
+        if (itensComPisCofins.length > 0 || totPisCofinsMaiorZero) {
+          const onde = [];
+          if (itensComPisCofins.length > 0) {
+            onde.push(`Itens (${itensComPisCofins.map(i => '#' + i.nItem).join(', ')}) com <PIS>/<COFINS>`);
+          }
+          if (totPisCofinsMaiorZero) {
+            onde.push(`ICMSTot (vPIS=${fmtMoney(totais.vPIS)}, vCOFINS=${fmtMoney(totais.vCOFINS)})`);
+          }
+          addRule(
+            'fail',
+            'R-PIS-01',
+            'PIS/COFINS presente em nota Pós-Virada (2027)',
+            `A partir de 2027 (FimEnvioPISCOFINS), PIS e COFINS são substituídos pela CBS e não devem ser enviados. Encontrado em: ${onde.join(' e ')}.`,
+            'Itens sem <PIS>/<COFINS> e ICMSTot vPIS=R$ 0,00 / vCOFINS=R$ 0,00',
+            onde.join(' | '),
+            'Inconsistência Reforma 2027 (FimEnvioPISCOFINS)'
+          );
+        } else {
+          addRule('ok', 'R-PIS-01', 'PIS/COFINS omitidos/zerados (Pós-Virada 2027)', 'Conforme FimEnvioPISCOFINS, os itens não contêm <PIS>/<COFINS> e os totais vPIS/vCOFINS estão zerados.');
+        }
+
         if (pag && !totais.isSemPagamento && totais.vNFTot != null) {
           if (eq(totais.netPag, totais.vNFTot)) addRule('ok', 'R-PAG-01', 'Pagamento (vPag) igual ao vNFTot', `Pagamento líquido (${fmtMoney(totais.netPag)}) == vNFTot (${fmtMoney(totais.vNFTot)}).`);
           else addRule('fail', 'R-PAG-01', 'Pagamento (vPag) diverge do vNFTot', 'Em notas pós-virada, vPag deve usar vNFTot.', fmtMoney(totais.vNFTot), fmtMoney(totais.netPag), 'Quebra financeira');
@@ -1478,6 +1524,40 @@
           rule: findRule('R-TOT-05'),
         });
 
+        if (item.temPis) {
+          list.push({
+            key: `${prefix}-vPIS`,
+            tab: prefix,
+            tag: `<PIS><${item.pisTag || 'PIS'}>`,
+            title: `PIS do Item #${item.nItem}${c.reformaAtiva ? ' (Indevido em 2027)' : ''}`,
+            value: fmtMoney(item.vPis),
+            explain: c.reformaAtiva
+              ? 'ALERTA 2027 (FimEnvioPISCOFINS): A partir de 2027, o PIS foi substituído pela CBS e este grupo não deve ser enviado no item.'
+              : 'Contribuição para o PIS apurada no item (fluxo pré-virada 2026).',
+            formula: c.reformaAtiva
+              ? `Encontrado no XML: <span class="hl">&lt;${esc(item.pisTag || 'PIS')}&gt; CST ${esc(item.pisCst || '—')} • vPIS=${fmtMoney(item.vPis)}</span><br/>Esperado em 2027: <span class="res">Omitir o grupo &lt;PIS&gt; do item (substituído por &lt;IBSCBS&gt;&lt;gCBS&gt;)</span>`
+              : `CST ${esc(item.pisCst || '—')} • vBC (<span class="hl">${fmtMoney(item.vBCPis)}</span>) <span class="op">×</span> pPIS (<span class="hl">${fmtNum(item.pPis ?? 0, 2)}%</span>) <span class="op">=</span> <span class="res">${fmtMoney(item.vPis)}</span>`,
+            rule: findRule('R-PIS-01'),
+          });
+        }
+
+        if (item.temCofins) {
+          list.push({
+            key: `${prefix}-vCOFINS`,
+            tab: prefix,
+            tag: `<COFINS><${item.cofinsTag || 'COFINS'}>`,
+            title: `COFINS do Item #${item.nItem}${c.reformaAtiva ? ' (Indevido em 2027)' : ''}`,
+            value: fmtMoney(item.vCofins),
+            explain: c.reformaAtiva
+              ? 'ALERTA 2027 (FimEnvioPISCOFINS): A partir de 2027, a COFINS foi substituída pela CBS e este grupo não deve ser enviado no item.'
+              : 'Contribuição COFINS apurada no item (fluxo pré-virada 2026).',
+            formula: c.reformaAtiva
+              ? `Encontrado no XML: <span class="hl">&lt;${esc(item.cofinsTag || 'COFINS')}&gt; CST ${esc(item.cofinsCst || '—')} • vCOFINS=${fmtMoney(item.vCofins)}</span><br/>Esperado em 2027: <span class="res">Omitir o grupo &lt;COFINS&gt; do item (substituído por &lt;IBSCBS&gt;&lt;gCBS&gt;)</span>`
+              : `CST ${esc(item.cofinsCst || '—')} • vBC (<span class="hl">${fmtMoney(item.vBCCofins)}</span>) <span class="op">×</span> pCOFINS (<span class="hl">${fmtNum(item.pCofins ?? 0, 2)}%</span>) <span class="op">=</span> <span class="res">${fmtMoney(item.vCofins)}</span>`,
+            rule: findRule('R-PIS-01'),
+          });
+        }
+
         if (item.temIbsCbs) {
           const baseCalc = item.vProd - item.vDesc + item.vFrete + item.vSeg + item.vOutro;
           list.push({
@@ -1556,6 +1636,38 @@
       });
 
       const vNfEsp = t.vProd - t.vDesc + t.vFrete + t.vSeg + t.vOutro + t.vST + t.vFCPST + t.vIPI + t.vIPIDevol;
+      if (t.vPISRaw != null || t.vPIS > 0 || c.reformaAtiva) {
+        list.push({
+          key: 'tot-vPIS',
+          tab: 'totais',
+          tag: `<ICMSTot><vPIS>`,
+          title: `Totalizador de PIS da Nota${c.reformaAtiva && t.vPIS > 0 ? ' (Indevido em 2027)' : ''}`,
+          value: fmtMoney(t.vPIS),
+          explain: c.reformaAtiva
+            ? 'A partir de 2027 (FimEnvioPISCOFINS), o totalizador <vPIS> em <ICMSTot> deve estar zerado (0.00).'
+            : 'Soma de PIS dos itens da NF-e (pré-virada 2026).',
+          formula: c.reformaAtiva
+            ? `Encontrado em &lt;ICMSTot&gt;&lt;vPIS&gt;: <span class="hl">${fmtMoney(t.vPIS)}</span><br/>Esperado em 2027: <span class="res">R$ 0,00 (0.00)</span>`
+            : `Total de PIS informado em &lt;ICMSTot&gt;: <span class="res">${fmtMoney(t.vPIS)}</span>`,
+          rule: findRule('R-PIS-01'),
+        });
+      }
+      if (t.vCOFINSRaw != null || t.vCOFINS > 0 || c.reformaAtiva) {
+        list.push({
+          key: 'tot-vCOFINS',
+          tab: 'totais',
+          tag: `<ICMSTot><vCOFINS>`,
+          title: `Totalizador de COFINS da Nota${c.reformaAtiva && t.vCOFINS > 0 ? ' (Indevido em 2027)' : ''}`,
+          value: fmtMoney(t.vCOFINS),
+          explain: c.reformaAtiva
+            ? 'A partir de 2027 (FimEnvioPISCOFINS), o totalizador <vCOFINS> em <ICMSTot> deve estar zerado (0.00).'
+            : 'Soma de COFINS dos itens da NF-e (pré-virada 2026).',
+          formula: c.reformaAtiva
+            ? `Encontrado em &lt;ICMSTot&gt;&lt;vCOFINS&gt;: <span class="hl">${fmtMoney(t.vCOFINS)}</span><br/>Esperado em 2027: <span class="res">R$ 0,00 (0.00)</span>`
+            : `Total de COFINS informado em &lt;ICMSTot&gt;: <span class="res">${fmtMoney(t.vCOFINS)}</span>`,
+          rule: findRule('R-PIS-01'),
+        });
+      }
       list.push({
         key: 'tot-vNF',
         tab: 'totais',
@@ -1711,6 +1823,12 @@
       lines.push(`  &lt;prod&gt;&lt;cProd&gt;<span class="xml-val">${esc(item.cProd)}</span>&lt;/cProd&gt; &lt;CFOP&gt;<span class="xml-val">${esc(item.cfop)}</span>&lt;/CFOP&gt; &lt;vProd&gt;<span class="xml-val">${item.vProd.toFixed(2)}</span>&lt;/vProd&gt;${item.vProdLiq != null ? ` &lt;vProdLiq&gt;<span class="xml-val">${item.vProdLiq.toFixed(2)}</span>&lt;/vProdLiq&gt;` : ''}&lt;/prod&gt;`);
       lines.push(`  &lt;imposto&gt;`);
       lines.push(`    &lt;ICMS&gt;&lt;${esc(item.icmsTag)}&gt;&lt;CST&gt;<span class="xml-val">${esc(item.icmsCst)}</span>&lt;/CST&gt; &lt;vBC&gt;<span class="xml-val">${item.vBC.toFixed(2)}</span>&lt;/vBC&gt; &lt;vICMS&gt;<span class="xml-val">${item.vICMS.toFixed(2)}</span>&lt;/vICMS&gt;&lt;/${esc(item.icmsTag)}&gt;&lt;/ICMS&gt;`);
+      if (item.temPis) {
+        lines.push(`    &lt;PIS&gt;&lt;${esc(item.pisTag || 'PIS')}&gt;&lt;CST&gt;<span class="xml-val">${esc(item.pisCst || '—')}</span>&lt;/CST&gt; &lt;vPIS&gt;<span class="xml-val">${item.vPis.toFixed(2)}</span>&lt;/vPIS&gt;&lt;/${esc(item.pisTag || 'PIS')}&gt;&lt;/PIS&gt;`);
+      }
+      if (item.temCofins) {
+        lines.push(`    &lt;COFINS&gt;&lt;${esc(item.cofinsTag || 'COFINS')}&gt;&lt;CST&gt;<span class="xml-val">${esc(item.cofinsCst || '—')}</span>&lt;/CST&gt; &lt;vCOFINS&gt;<span class="xml-val">${item.vCofins.toFixed(2)}</span>&lt;/vCOFINS&gt;&lt;/${esc(item.cofinsTag || 'COFINS')}&gt;&lt;/COFINS&gt;`);
+      }
       if (item.temIbsCbs) {
         lines.push(`    &lt;IBSCBS&gt;&lt;CST&gt;<span class="xml-val">${esc(item.cstIbsCbs)}</span>&lt;/CST&gt; &lt;cClassTrib&gt;<span class="xml-val">${esc(item.cClassTrib || '—')}</span>&lt;/cClassTrib&gt; &lt;vBC&gt;<span class="xml-val">${item.vBCIBSCBS.toFixed(2)}</span>&lt;/vBC&gt; &lt;vIBS&gt;<span class="xml-val">${item.vIBS.toFixed(2)}</span>&lt;/vIBS&gt; &lt;vCBS&gt;<span class="xml-val">${item.vCBS.toFixed(2)}</span>&lt;/vCBS&gt;&lt;/IBSCBS&gt;`);
       }
@@ -1734,6 +1852,12 @@
         html += xmlStatic('&lt;ICMSTot&gt;', 1);
         html += xmlStatic(`&lt;vProd&gt;<span class="xml-val">${t.vProd.toFixed(2)}</span>&lt;/vProd&gt;`, 2);
         html += xmlStatic(`&lt;vICMS&gt;<span class="xml-val">${t.vICMS.toFixed(2)}</span>&lt;/vICMS&gt;`, 2);
+        if (t.vPISRaw != null || t.vPIS > 0 || d.cabecalho.reformaAtiva) {
+          html += xmlChip('tot-vPIS', 'vPIS', t.vPIS.toFixed(2), 2, d.cabecalho.reformaAtiva && t.vPIS > 0);
+        }
+        if (t.vCOFINSRaw != null || t.vCOFINS > 0 || d.cabecalho.reformaAtiva) {
+          html += xmlChip('tot-vCOFINS', 'vCOFINS', t.vCOFINS.toFixed(2), 2, d.cabecalho.reformaAtiva && t.vCOFINS > 0);
+        }
         html += xmlChip('tot-vNF', 'vNF', t.vNF.toFixed(2), 2, hasFailCode('R-TOT-02'));
         html += xmlStatic('&lt;/ICMSTot&gt;', 1);
 
@@ -1773,6 +1897,20 @@
         html += xmlStatic(`&lt;CST&gt;<span class="xml-val">${esc(item.icmsCst)}</span>&lt;/CST&gt; &lt;vBC&gt;<span class="xml-val">${item.vBC.toFixed(2)}</span>&lt;/vBC&gt;`, 3);
         html += xmlChip(`${prefix}-vICMS`, 'vICMS', item.vICMS.toFixed(2), 3, hasFailCode('R-TOT-05'));
         html += xmlStatic(`&lt;/${esc(item.icmsTag)}&gt;&lt;/ICMS&gt;`, 2);
+
+        if (item.temPis) {
+          html += xmlStatic(`&lt;PIS&gt;&lt;${esc(item.pisTag || 'PIS')}&gt; &lt;CST&gt;<span class="xml-val">${esc(item.pisCst || '—')}</span>&lt;/CST&gt;`, 2);
+          html += xmlChip(`${prefix}-vPIS`, 'vPIS', item.vPis.toFixed(2), 3, d.cabecalho.reformaAtiva);
+          html += xmlStatic(`&lt;/${esc(item.pisTag || 'PIS')}&gt;&lt;/PIS&gt;`, 2);
+        }
+        if (item.temCofins) {
+          html += xmlStatic(`&lt;COFINS&gt;&lt;${esc(item.cofinsTag || 'COFINS')}&gt; &lt;CST&gt;<span class="xml-val">${esc(item.cofinsCst || '—')}</span>&lt;/CST&gt;`, 2);
+          html += xmlChip(`${prefix}-vCOFINS`, 'vCOFINS', item.vCofins.toFixed(2), 3, d.cabecalho.reformaAtiva);
+          html += xmlStatic(`&lt;/${esc(item.cofinsTag || 'COFINS')}&gt;&lt;/COFINS&gt;`, 2);
+        }
+        if (d.cabecalho.reformaAtiva && !item.temPis && !item.temCofins) {
+          html += xmlStatic('&lt;!-- &lt;PIS&gt; e &lt;COFINS&gt; omitidos (Esperado em 2027) --&gt;', 2, true);
+        }
 
         if (item.temIbsCbs) {
           html += xmlStatic('&lt;IBSCBS&gt;', 2);
@@ -1816,6 +1954,7 @@
         ...data.rules.filter(r => r.status === 'warn'),
         ...data.rules.filter(r => r.status === 'ok'),
       ];
+      const pisRuleFail = data.rules.find(r => r.code === 'R-PIS-01' && r.status === 'fail');
 
       const html = `
         <div class="workspace">
@@ -1860,6 +1999,15 @@
               <div class="kpi-sub">Pagamento: ${fmtMoney(t.netPag)}</div>
             </div>
           </div>
+
+          ${pisRuleFail ? `
+            <div style="margin:0 24px 16px;padding:12px 16px;border-radius:8px;background:var(--fail-bg);border:1px solid #FECACA;color:var(--fail);font-size:12.5px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
+              <div>
+                <strong>Atenção (PIS/COFINS em 2027):</strong> ${esc(pisRuleFail.actual)}.
+                <span style="color:var(--text-secondary)">Esperado: ${esc(pisRuleFail.expected)}. Clique nas tags em vermelho no <strong>Raio-X XML</strong> para ver o detalhe.</span>
+              </div>
+            </div>
+          ` : ''}
 
           <nav class="main-tabs" id="mainTabs">
             <button type="button" class="main-tab ${activeMainTab === 'xml' ? 'active' : ''}" data-main-tab="xml">
