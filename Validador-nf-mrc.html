@@ -2243,8 +2243,13 @@
     });
 
     const taxOverlay = document.getElementById('taxOverlay');
+    let taxMouseDownOnBackdrop = false;
     document.getElementById('ovClose').addEventListener('click', () => taxOverlay.classList.remove('open'));
-    taxOverlay.addEventListener('click', (e) => { if (e.target === taxOverlay) taxOverlay.classList.remove('open'); });
+    taxOverlay.addEventListener('mousedown', (e) => { taxMouseDownOnBackdrop = (e.target === taxOverlay); });
+    taxOverlay.addEventListener('click', (e) => {
+      if (e.target === taxOverlay && taxMouseDownOnBackdrop) taxOverlay.classList.remove('open');
+      taxMouseDownOnBackdrop = false;
+    });
     document.getElementById('ovPrev').addEventListener('click', () => {
       if (activeInspectIdx > 0) { activeInspectIdx--; renderInspectorModal(); }
     });
@@ -2275,7 +2280,12 @@
     }
     document.getElementById('pasteClose').addEventListener('click', closePasteModal);
     document.getElementById('pasteCancel').addEventListener('click', closePasteModal);
-    pasteOverlay.addEventListener('click', (e) => { if (e.target === pasteOverlay) closePasteModal(); });
+    let pasteMouseDownOnBackdrop = false;
+    pasteOverlay.addEventListener('mousedown', (e) => { pasteMouseDownOnBackdrop = (e.target === pasteOverlay); });
+    pasteOverlay.addEventListener('click', (e) => {
+      if (e.target === pasteOverlay && pasteMouseDownOnBackdrop) closePasteModal();
+      pasteMouseDownOnBackdrop = false;
+    });
     document.getElementById('pasteClear').addEventListener('click', () => {
       pasteXmlInput.value = '';
       pasteError.classList.remove('show');
